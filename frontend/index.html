@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6b9d1">
+  <meta name="description" content="Our Pink World — um pequeno mundo feito de carinho.">
+  <title>Our Pink World</title>
+  <link rel="icon" href="./assets/cenarios/coracao.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <main id="game" class="game-shell" aria-label="Our Pink World">
+    <div class="pixel-sky" aria-hidden="true"></div>
+    <div class="pixel-cloud cloud-one" aria-hidden="true"></div>
+    <div class="pixel-cloud cloud-two" aria-hidden="true"></div>
+    <div class="sparkle sparkle-one" aria-hidden="true">✦</div>
+    <div class="sparkle sparkle-two" aria-hidden="true">✧</div>
+    <div class="sparkle sparkle-three" aria-hidden="true">✦</div>
+
+    <!-- Tela inicial -->
+    <section id="home-screen" class="screen home-screen is-active" aria-labelledby="game-title">
+      <div class="home-art" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="distant-hill hill-back"></div>
+        <div class="distant-hill hill-front"></div>
+        <div class="pixel-house">
+          <div class="house-roof"></div>
+          <div class="house-body"><span class="house-window"></span><span class="house-door"></span></div>
+        </div>
+        <div class="flower flower-a">✿</div>
+        <div class="flower flower-b">✿</div>
+        <div class="flower flower-c">✿</div>
+        <div class="ground-grass"></div>
+      </div>
+
+      <div class="home-layout">
+        <div class="brand-area">
+          <div class="top-ribbon"><span>♡</span> uma aventura feita para você <span>♡</span></div>
+          <h1 id="game-title" class="game-title">Our <span>Pink</span> World</h1>
+          <p class="game-subtitle">um mundinho só nosso</p>
+          <div class="title-decoration" aria-hidden="true"><span>✦</span><i></i><span>♡</span><i></i><span>✦</span></div>
+          <div class="welcome-note">Prepare o coração para uma história especial...</div>
+        </div>
+
+        <nav class="main-menu" aria-label="Menu principal">
+          <div class="menu-plaque">
+            <p class="menu-caption">MENU PRINCIPAL</p>
+            <div class="menu-options" id="menu-options">
+              <button class="menu-button is-selected" type="button" data-action="start">
+                <span class="choice-heart" aria-hidden="true">♥</span><span>Iniciar o jogo</span><span class="button-sparkle" aria-hidden="true">✧</span>
+              </button>
+              <button class="menu-button" type="button" data-action="save">
+                <span class="choice-heart" aria-hidden="true">♥</span><span>Salvar</span><span class="button-sparkle" aria-hidden="true">✧</span>
+              </button>
+              <button class="menu-button" type="button" data-action="credits">
+                <span class="choice-heart" aria-hidden="true">♥</span><span>Créditos especiais</span><span class="button-sparkle" aria-hidden="true">✧</span>
+              </button>
+            </div>
+            <p class="menu-hint"><span class="keycap">↑</span> <span class="keycap">↓</span> escolher <span class="keycap">ENTER</span> confirmar</p>
+          </div>
+        </nav>
+      </div>
+      <div class="screen-footer"><span>feito com amor</span><span>♡</span><span>Arthur & Malu</span></div>
+    </section>
+
+    <!-- Escolha de fases -->
+    <section id="phase-screen" class="screen secondary-screen" aria-labelledby="phase-title" hidden>
+      <div class="secondary-card phase-card">
+        <div class="card-topline"><span>♡ OUR PINK WORLD ♡</span><span class="tiny-pixel-bow" aria-hidden="true">🎀</span></div>
+        <p class="eyebrow">SUA HISTÓRIA COMEÇA AQUI</p>
+        <h2 id="phase-title">Escolha uma fase</h2>
+        <p class="screen-description">Cada cantinho guarda uma parte da nossa história.</p>
+        <div class="phase-grid" id="phase-grid">
+          <button class="phase-option is-selected" data-phase="1" type="button"><span class="phase-heart">♥</span><span class="phase-number">01</span><span class="phase-name">O garoto esquisito</span><small>O começo de tudo</small></button>
+          <button class="phase-option" data-phase="2" type="button"><span class="phase-heart">♥</span><span class="phase-number">02</span><span class="phase-name">Amigos</span><small>Uma amizade especial</small></button>
+          <button class="phase-option" data-phase="3" type="button"><span class="phase-heart">♥</span><span class="phase-number">03</span><span class="phase-name">Dias difíceis</span><small>Juntos na tempestade</small></button>
+          <button class="phase-option" data-phase="4" type="button"><span class="phase-heart">♥</span><span class="phase-number">04</span><span class="phase-name">O encontro</span><small>Uma noite no circo</small></button>
+          <button class="phase-option" data-phase="5" type="button"><span class="phase-heart">♥</span><span class="phase-number">05</span><span class="phase-name">Finalmente!</span><small>A pergunta mais importante</small></button>
+        </div>
+        <div class="secondary-actions">
+          <button class="soft-button" id="back-home" type="button">♡ Voltar ao menu</button>
+        </div>
+        <p class="small-footnote">As fases estão sendo preparadas com carinho.</p>
+      </div>
+    </section>
+
+    <!-- Créditos -->
+    <section id="credits-screen" class="screen secondary-screen" aria-labelledby="credits-title" hidden>
+      <div class="letter-card">
+        <div class="letter-stamp" aria-hidden="true">♡</div>
+        <p class="eyebrow">UMA CARTINHA ESPECIAL</p>
+        <h2 id="credits-title">Feito com carinho</h2>
+        <div class="letter-paper">
+          <p class="letter-placeholder">Sob atualização</p>
+          <span class="letter-hearts">♡ &nbsp; ♡ &nbsp; ♡</span>
+        </div>
+        <p class="letter-signature">com amor, Arthur</p>
+        <button class="soft-button" id="back-from-credits" type="button">♡ Voltar ao menu</button>
+      </div>
+    </section>
+
+    <!-- Avisos e despedida -->
+    <div id="dialog-overlay" class="dialog-overlay" hidden>
+      <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <p class="dialog-kicker">OUR PINK WORLD</p>
+        <h2 id="dialog-title">Um recadinho!</h2>
+        <p id="dialog-message">Mensagem do jogo.</p>
+        <button class="soft-button dialog-confirm" id="dialog-confirm" type="button">Entendi ♡</button>
+      </div>
+    </div>
+
+    <div id="transition-curtain" class="transition-curtain" aria-hidden="true"><div class="curtain-heart">♥</div><p>abrindo nosso mundinho...</p></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
