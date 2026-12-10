@@ -1,6 +1,6 @@
 # Our Pink World ♡
 
-Jogo de romance em pixel art para Arthur e Malu, com foco em celulares. O frontend roda no navegador e é publicado pelo GitHub Pages; a pasta `backend/` fica reservada para uma futura API.
+Jogo de romance em pixel art feito como presente para Malu. O jogo roda no navegador do computador e do celular; o frontend é publicado pelo GitHub Pages e a pasta `backend/` fica reservada para uma futura API.
 
 ## Estrutura do projeto
 
@@ -14,7 +14,8 @@ our-pink-world/
 │   ├── js/
 │   │   ├── main.js
 │   │   ├── sprites.js
-│   │   └── phase1.js
+│   │   ├── phase1.js
+│   │   └── phase2.js
 │   └── assets/
 │       ├── cenarios/
 │       ├── personagens/
@@ -30,88 +31,112 @@ our-pink-world/
 └── README.md
 ```
 
-## O que já está implementado
+## O que está implementado
+
+### Menu e seleção de fases
 
 - Tela inicial rosa com os botões Iniciar, Salvar e Créditos especiais.
-- Seleção das cinco fases; a Fase 1 está jogável. As fases 2 a 5 ainda são provisórias.
-- Fase 1: casa de madeira vista de cima, dividida em sala, cozinha, quarto e ateliê, com decoração em tons de rosa.
+- Seleção das cinco fases.
+- Fases 1 e 2 jogáveis; as fases 3, 4 e 5 ainda são provisórias.
+- As fases concluídas ficam marcadas como **Concluída · jogar novamente**.
+- Ao selecionar uma fase já concluída, uma nova partida dela começa do início.
+
+### Regra de retorno e replay
+
+- Durante a Fase 1 e a Fase 2, o botão **← Voltar às fases** permanece acessível no cabeçalho, inclusive durante introduções, quizzes, quebra-cabeças e cutscenes.
+- Na tela final da Fase 1 existe **↶ Voltar à fase 1** para reiniciar a aventura.
+- Na vitória da Fase 2 existe **↶ Voltar à fase 2** para jogar o quiz novamente.
+- Também é possível retornar à seleção de fases e selecionar uma fase concluída para reiniciá-la.
+- A tecla `Esc` faz o retorno nas fases que já estão implementadas.
+- As fases 3 a 5 ainda não são jogáveis; quando forem desenvolvidas, deverão seguir o mesmo padrão de retorno e replay.
+
+### Fase 1 — O garoto esquisito
+
+- Casa de madeira vista de cima, dividida em sala, cozinha, quarto e ateliê, com decoração em tons de rosa.
 - Malu criança é a personagem controlada. Arthur criança observa de longe e foge quando Malu se aproxima.
 - Cada aproximação dispara uma perseguição e deixa um dos seis objetos colecionáveis no caminho.
 - Depois de recolher os seis objetos, abre um quebra-cabeça 3 x 2 com a imagem fornecida pelo usuário.
-- Os móveis têm detalhes em pixel art, sombras e contornos; os personagens e os objetos usam ordenação por profundidade para que um móvel possa aparecer na frente do personagem quando ele passa atrás dele.
-- As hitboxes dos móveis foram reduzidas para áreas pequenas junto às bases, e a área de colisão do personagem também foi ajustada para permitir circular mais perto dos objetos.
-- O botão **← Fases** permanece acessível durante a introdução, a exploração, o quebra-cabeça e a cutscene; voltar não apaga as peças recolhidas. A tecla **Esc** faz a mesma coisa no computador.
-- Ao concluir o quebra-cabeça, acontece uma cutscene com animações de fala, alegria e risada da Malu. A conversa termina com os dois se tornando amigos, sem antecipar a fase de melhores amigos.
-- Controles por teclado e por botões de toque, com botão para correr e interagir.
-- Salvamento local do progresso no navegador/aparelho. Esta revisão usa uma nova versão da chave de salvamento da Fase 1 para evitar que posições/progresso antigos prejudiquem os novos colisores e a cutscene; ao abrir a atualização pela primeira vez, a Fase 1 começa novamente.
+- Móveis desenhados em pixel art, com sombras e contornos; personagens e objetos usam ordenação por profundidade.
+- Hitboxes de móveis reduzidas e próximas às bases.
+- Ao completar o quebra-cabeça, acontece uma cutscene com o diálogo:
+  1. **Arthur:** Tu nunca viu naruto não?
+  2. **Malu:** HAHAHA é sério?
+  3. **Arthur:** É queria falar com você mas tava com vergonha
+  4. **Malu:** Tudo bem, meu nome é Malu, prazer!
+  5. **Arthur:** Quer ver anime comigo?
+  6. **Malu:** Quero, esquisito!
+- O final mostra: **Parabéns, vocês agora são amigos!**
 
-### Diálogo após o quebra-cabeça
+### Fase 2 — Amigos
 
-1. **Arthur:** Tu nunca viu naruto não?
-2. **Malu:** HAHAHA é sério?
-3. **Arthur:** É queria falar com você mas tava com vergonha
-4. **Malu:** Tudo bem, meu nome é Malu, prazer!
-5. **Arthur:** Quer ver anime comigo?
-6. **Malu:** Quero, esquisito!
+- Festa em ambiente interno, com paleta majoritariamente rosa, piso quadriculado, luzes, bandeirinhas, balões, caixas de som e mesa de DJ.
+- Convidados desenhados em pixel art dançam com pequenas animações contínuas.
+- Malu adulta e Arthur adulto aparecem sentados no chão, conversando sobre um tapete no centro da festa.
+- O quiz tem quatro perguntas de múltipla escolha:
+  1. **Quem descobriu nosso primeiro beijo?** — Tia Shirley.
+  2. **Qual é a nossa cor favorita?** — Verde.
+  3. **Quantas vezes eu te pedi em namoro?** — Quatro vezes.
+  4. **Quem é a pessoa que mais te ama no mundo?** — todas as alternativas são variações de “Eu” e todas são aceitas.
+- Respostas erradas permitem tentar novamente; elas não avançam a pergunta.
+- Na pergunta **“Quer namorar comigo?”**, a jogadora deve escolher **Não** quatro vezes. A cada escolha Arthur reage; depois do quarto “Não”, o botão **Sim! 💚** fica disponível.
+- Ao escolher Sim, aparece a vitória: **Parabéns, vocês agora são melhores amigos!**
+- A tela de vitória oferece retorno à seleção de fases e o botão **↶ Voltar à fase 2** para jogar novamente.
 
-Depois da última fala, a tela mostra: **Parabéns, vocês agora são amigos!**
-
-## Controles da Fase 1
+## Controles
 
 ### Celular
 
-- Use as setas na parte inferior para movimentar Malu.
-- Segure **Correr** para andar mais rápido.
-- Aproxime-se dos brilhos deixados por Arthur e toque em **Interagir** para recolher os objetos.
-- No quebra-cabeça, toque em uma peça e depois no espaço onde ela encaixa.
+- Fase 1: use as setas na parte inferior para movimentar Malu, segure **Correr** para andar mais rápido e toque em **Interagir** perto dos brilhos.
+- Quebra-cabeça: toque em uma peça e depois no espaço onde ela encaixa.
+- Fase 2: toque nas alternativas do quiz; o cenário da festa continua animado enquanto vocês conversam.
+- Use **← Voltar às fases** no topo para sair de uma fase sem apagar o progresso.
 
 ### Computador
 
-- Setas ou **W A S D**: movimentar.
-- **Shift**: correr.
-- **E**, **Enter** ou **Espaço**: interagir/recolher.
-- **Esc**: voltar à seleção de fases, inclusive durante a introdução, o quebra-cabeça ou a cutscene.
-- **← Fases**: botão no topo da tela para voltar à seleção de fases sem perder o progresso.
+- Fase 1: setas ou `W A S D` movimentam; `Shift` corre; `E`, `Enter` ou `Espaço` interagem; `Esc` volta à seleção de fases.
+- Fase 2: clique nas alternativas; `Esc` volta à seleção de fases.
+
+## Salvamento
+
+O progresso é salvo no `localStorage` do navegador. Ele fica no mesmo navegador e aparelho; não sincroniza automaticamente entre computador e celular. A Fase 2 guarda a pergunta atual, a quantidade de respostas “Não” e a conclusão. O botão Salvar grava o estado atual.
 
 ## Como testar no computador
 
-Como o jogo usa módulos JavaScript (`type="module"`), não abra o `index.html` com duplo clique (`file://`). Use um servidor local.
+Como o projeto utiliza módulos JavaScript (`type="module"`), não abra `index.html` com duplo clique (`file://`). Use um servidor local:
 
-1. Abra um terminal dentro da pasta `frontend/`.
+1. Abra um terminal dentro de `frontend/`.
 2. Execute:
 
    ```bash
    python -m http.server 8000
    ```
 
-3. No navegador, acesse `http://localhost:8000/`.
+3. Acesse `http://localhost:8000/` no navegador.
 
-Se o computador não tiver Python, também é possível usar a extensão **Live Server** do Visual Studio Code. No celular, o jeito mais simples de testar é publicar pelo GitHub Pages e abrir o endereço gerado.
+Se não tiver Python, também é possível usar uma extensão de servidor local no editor de código. Para testar no celular, publique no GitHub Pages e abra o endereço do site.
 
 ## Como publicar no GitHub Pages
 
 O workflow `.github/workflows/deploy-pages.yml` envia somente a pasta `frontend/` ao GitHub Pages. O backend permanece no repositório e não é publicado como site.
 
-1. Extraia todos os arquivos do ZIP do projeto.
-2. Envie o conteúdo extraído para a raiz do repositório `our-pink-world`, preservando as pastas `frontend/`, `backend/` e `.github/`.
-3. Faça commit e envie as alterações para a branch `main`.
+1. Extraia o ZIP do projeto.
+2. Envie o conteúdo extraído para a raiz do repositório `our-pink-world`, preservando `frontend/`, `backend/` e `.github/`.
+3. Faça commit diretamente na branch `main`.
 4. No GitHub, abra **Settings → Pages**.
 5. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-6. Abra a aba **Actions** e verifique a execução de **Publicar frontend no GitHub Pages**.
-7. Quando a execução terminar com sucesso, o site aparecerá em `https://SEU-USUARIO.github.io/our-pink-world/`.
+6. Abra **Actions** e aguarde a execução de **Publicar frontend no GitHub Pages** terminar com sucesso.
+7. O jogo ficará disponível em `https://SEU-USUARIO.github.io/our-pink-world/`.
 
-Não selecione `Deploy from a branch` para tentar escolher `/frontend`: o workflow já publica a pasta correta.
+Não escolha `Deploy from a branch` para tentar selecionar `/frontend`: o workflow já publica essa pasta.
 
 ## Conferir os sprites
 
-Depois de publicar, a prévia dos quatro personagens ficará em:
+Depois de publicar, a prévia dos quatro personagens fica em:
 
 `https://SEU-USUARIO.github.io/our-pink-world/personagens-preview.html`
 
-As folhas individuais medem 432 x 960 pixels e possuem grade de 3 colunas x 4 linhas; cada quadro mede 144 x 240 pixels. As linhas representam frente, perfil esquerdo, perfil direito e costas.
+O módulo `frontend/js/sprites.js` oferece `loadCharacterSprite()` e `drawCharacterFrame()` para carregar e desenhar os sprites.
 
-O módulo `frontend/js/sprites.js` oferece `loadCharacterSprite()` e `drawCharacterFrame()` para carregar e desenhar os sprites em Canvas.
+## Backend futuro
 
-## Salvamento e backend
-
-O salvamento atual usa `localStorage`. Ele guarda o progresso apenas no navegador e aparelho em que a pessoa está jogando; não sincroniza automaticamente entre celulares. A pasta `backend/` ainda não contém servidor. O GitHub Pages publica somente arquivos estáticos e não executa Python, Flask ou Node.js. Quando o jogo precisar de contas ou salvamento online, a API será hospedada separadamente e o frontend fará chamadas HTTP para ela.
+A pasta `backend/` ainda não contém um servidor. O GitHub Pages publica arquivos estáticos e não executa Python, Flask ou Node.js. Quando o jogo precisar de contas ou salvamento online entre aparelhos, a API será hospedada separadamente e o frontend fará chamadas HTTP para ela.

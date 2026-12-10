@@ -82,7 +82,7 @@
         <div class="secondary-actions">
           <button class="soft-button" id="back-home" type="button">♡ Voltar ao menu</button>
         </div>
-        <p class="small-footnote">A primeira aventura já está disponível para jogar! ♡</p>
+        <p class="small-footnote">As duas primeiras aventuras já estão disponíveis para jogar! ♡</p>
       </div>
     </section>
 
@@ -97,7 +97,7 @@
           <div class="phase1-header-actions">
             <span id="phase1-counter" class="phase1-counter">0/6 PEÇAS</span>
             <button id="phase1-save" class="phase1-small-button" type="button">♡ Salvar</button>
-            <button id="phase1-back" class="phase1-small-button" type="button">Voltar</button>
+            <button id="phase1-back" class="phase1-small-button phase1-back-button" type="button" aria-label="Voltar para a escolha de fases">← Fases</button>
           </div>
         </header>
 
@@ -149,17 +149,80 @@
         <div class="phase1-overlay-card cutscene-card">
           <p id="cutscene-kicker" class="phase1-eyebrow">MALU</p>
           <div id="cutscene-duo" class="cutscene-duo" hidden>
-            <div class="cutscene-character cutscene-malu" aria-label="Malu criança"></div>
-            <span class="cutscene-heart">♥</span>
-            <div class="cutscene-character cutscene-arthur" aria-label="Arthur criança"></div>
+            <div id="cutscene-actor-malu" class="cutscene-actor actor-malu">
+              <span class="cutscene-name">MALU</span>
+              <span id="malu-emote" class="cutscene-emote" aria-hidden="true"></span>
+              <div class="cutscene-character cutscene-malu" aria-label="Malu criança"></div>
+            </div>
+            <span class="cutscene-friendship-mark" aria-hidden="true">✧</span>
+            <div id="cutscene-actor-arthur" class="cutscene-actor actor-arthur">
+              <span class="cutscene-name">ARTHUR</span>
+              <span id="arthur-emote" class="cutscene-emote" aria-hidden="true"></span>
+              <div class="cutscene-character cutscene-arthur" aria-label="Arthur criança"></div>
+            </div>
           </div>
           <div class="cutscene-speech-mark">“</div>
           <p id="cutscene-text" class="cutscene-text"></p>
           <button id="cutscene-advance" class="phase1-primary-button" type="button">Continuar</button>
+          <button id="phase1-replay" class="soft-button phase1-replay-button" type="button" hidden>↶ Voltar à fase 1</button>
         </div>
       </div>
 
       <div id="phase1-toast" class="phase1-toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Fase 2: Amigos -->
+    <section id="phase2-screen" class="screen phase2-screen" aria-label="Fase 2: Amigos" hidden>
+      <div class="phase2-content">
+        <header class="phase2-header">
+          <div class="phase1-heading">
+            <p class="phase1-eyebrow">OUR PINK WORLD · FASE 02</p>
+            <h2>Uma festa, um quiz e um pedido 💚</h2>
+          </div>
+          <div class="phase1-header-actions">
+            <span id="phase2-counter" class="phase1-counter">PERGUNTA 1/5</span>
+            <button id="phase2-save" class="phase1-small-button" type="button">♡ Salvar</button>
+            <button id="phase2-back" class="phase1-small-button phase1-back-button" type="button">← Voltar às fases</button>
+          </div>
+        </header>
+
+        <div class="phase2-stage-frame">
+          <canvas id="phase2-canvas" width="960" height="540" aria-label="Festa em tons de rosa, com convidados dançando e Malu e Arthur sentados no chão conversando."></canvas>
+        </div>
+
+        <section id="phase2-quiz-card" class="phase2-quiz-card" hidden aria-live="polite">
+          <p id="phase2-question-kicker" class="phase1-eyebrow">CONVERSA NA FESTA · PERGUNTA 1/5</p>
+          <h3 id="phase2-question-title">Quem descobriu nosso primeiro beijo?</h3>
+          <div class="phase2-progress" aria-label="Progresso do quiz"><span id="phase2-progress-fill"></span></div>
+          <div id="phase2-answers" class="phase2-answers"></div>
+          <p id="phase2-feedback" class="phase2-feedback">Escolha uma resposta. ♡</p>
+        </section>
+      </div>
+
+      <div id="phase2-intro" class="phase2-overlay" role="dialog" aria-modal="true" aria-labelledby="phase2-intro-title">
+        <div class="phase1-overlay-card phase2-modal-card">
+          <span class="overlay-decoration">🎀　🎉　💚</span>
+          <p class="phase1-eyebrow">A FESTA ESTÁ ANIMADA!</p>
+          <h2 id="phase2-intro-title">Um cantinho para conversar</h2>
+          <p>A música está tocando, todo mundo está dançando e Malu e Arthur encontraram um lugarzinho no chão para conversar. Arthur preparou algumas perguntinhas... e uma pergunta especial no final!</p>
+          <button id="phase2-begin" class="phase1-primary-button" type="button">Sentar e conversar ♡</button>
+        </div>
+      </div>
+
+      <div id="phase2-victory" class="phase2-overlay" role="dialog" aria-modal="true" aria-labelledby="phase2-victory-title" hidden>
+        <div class="phase1-overlay-card phase2-modal-card phase2-victory-card">
+          <span class="overlay-decoration">💚　🎉　💚</span>
+          <p class="phase1-eyebrow">OUR PINK WORLD · FASE 02</p>
+          <h2 id="phase2-victory-title">Parabéns, vocês agora são melhores amigos!</h2>
+          <p>Entre uma música e outra, vocês descobriram que essa amizade é ainda mais especial do que imaginavam. E Arthur finalmente conseguiu fazer a pergunta! ♡</p>
+          <div class="phase2-victory-actions">
+            <button id="phase2-back-victory" class="soft-button" type="button">← Voltar às fases</button>
+            <button id="phase2-replay" class="phase1-primary-button" type="button">↶ Voltar à fase 2</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="phase2-toast" class="phase1-toast" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Créditos -->

@@ -200,6 +200,8 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   margin: auto;
 }
 .phase1-header {
+  position: relative;
+  z-index: 31; /* Mantém Voltar acessível mesmo durante quebra-cabeça e diálogos. */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -220,7 +222,7 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   font-size: clamp(6px, 1vw, 8px);
   letter-spacing: .03em;
 }
-.phase1-header-actions { display: flex; align-items: center; gap: 7px; }
+.phase1-header-actions { position: relative; z-index: 32; display: flex; align-items: center; gap: 7px; }
 .phase1-counter {
   padding: 8px 10px;
   border: 2px solid #d98cab;
@@ -242,7 +244,9 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   font-weight: 900;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
+.phase1-back-button { background: #fbe3ed; border-color: #c9789a; color: #83425f; }
 .phase1-scene-frame {
   width: min(100%, calc(58svh * 16 / 9));
   aspect-ratio: 16 / 9;
@@ -418,28 +422,109 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   transform: translateY(-3px);
 }
 .puzzle-piece:disabled { opacity: .22; filter: grayscale(1); cursor: default; }
-.cutscene-card { width: min(560px, 94vw); }
+.cutscene-card { width: min(590px, 94vw); }
 .cutscene-duo {
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: 18px;
-  min-height: 150px;
-  margin: 0 auto 8px;
+  gap: clamp(10px, 4vw, 34px);
+  min-height: 178px;
+  margin: 2px auto 8px;
+  padding-top: 7px;
+}
+.cutscene-actor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  width: 112px;
+  min-height: 168px;
+}
+.cutscene-name {
+  margin-bottom: 1px;
+  color: #b66a8a;
+  font-family: var(--pixel);
+  font-size: 7px;
+  letter-spacing: .04em;
 }
 .cutscene-character {
   width: 90px;
   height: 150px;
+  flex: 0 0 150px;
   background-repeat: no-repeat;
   background-size: 300% 400%;
   background-position: 50% 0%;
   image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(2px 3px 0 rgba(115, 65, 88, .16));
 }
 .cutscene-malu { background-image: url('../assets/personagens/malu-crianca.png'); }
 .cutscene-arthur { background-image: url('../assets/personagens/arthur-crianca.png'); }
-.cutscene-heart { padding-bottom: 43px; color: #e56f9d; font-size: 27px; animation: heartbeat .8s steps(2, end) infinite; }
+.cutscene-actor.is-speaking .cutscene-character { animation: sprite-talk .54s steps(1, end) infinite; }
+.cutscene-actor.is-laughing .cutscene-character { animation: sprite-talk .42s steps(1, end) infinite, laugh-bounce .42s ease-in-out infinite; }
+.cutscene-actor.is-happy .cutscene-character { animation: happy-bob .75s ease-in-out infinite; }
+.cutscene-actor.is-shy .cutscene-character { animation: shy-sway 1.2s ease-in-out infinite; }
+.cutscene-emote {
+  position: absolute;
+  z-index: 2;
+  top: 29px;
+  right: -1px;
+  min-height: 20px;
+  padding: 2px 5px;
+  border: 2px solid #f3bfd2;
+  background: #fff8fb;
+  color: #d35f91;
+  font-family: var(--pixel);
+  font-size: 7px;
+  line-height: 1.5;
+  transform: rotate(5deg);
+}
+.cutscene-emote:empty { display: none; }
+.actor-malu .cutscene-emote { right: -5px; }
+.actor-arthur .cutscene-emote { right: -3px; color: #a36d89; }
+.cutscene-actor.is-laughing .cutscene-emote {
+  top: 17px; right: -13px; padding: 5px 7px;
+  border-color: #e98eb4; background: #ffe4ef; color: #b84f7a;
+  animation: laugh-pop .42s steps(2, end) infinite;
+}
+.cutscene-friendship-mark {
+  align-self: center;
+  margin-bottom: 39px;
+  color: #e59ab7;
+  font-size: 27px;
+  animation: friendship-twinkle 1.2s steps(2, end) infinite;
+}
+.cutscene-duo.is-celebrating .cutscene-friendship-mark { color: #df7ba3; transform: scale(1.25); }
 .cutscene-speech-mark { color: #e6a4bc; font-family: Georgia, serif; font-size: 55px; line-height: .8; }
 .cutscene-text { min-height: 58px; margin: 8px 0 4px; font-size: 16px !important; }
+@keyframes sprite-talk {
+  0%, 32% { background-position: 0% 0%; }
+  33%, 65% { background-position: 50% 0%; }
+  66%, 100% { background-position: 100% 0%; }
+}
+@keyframes laugh-bounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-4deg); }
+  55% { transform: translateY(1px) rotate(3deg); }
+  78% { transform: translateY(-5px) rotate(-2deg); }
+}
+@keyframes laugh-pop {
+  0%, 100% { transform: rotate(5deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.12); }
+}
+@keyframes happy-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes shy-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2deg) translateX(2px); }
+}
+@keyframes friendship-twinkle {
+  0%, 100% { transform: scale(.9) rotate(-8deg); opacity: .8; }
+  50% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+}
 .phase1-toast {
   position: absolute;
   z-index: 40;
@@ -478,6 +563,11 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   .phase1-action-buttons { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
   .phase1-run-button, .phase1-interact-button { min-height: 37px; padding: 6px 11px; font-size: 11px; }
   .phase1-overlay-card { padding: 18px 14px; }
+  .cutscene-duo { min-height: 145px; gap: 8px; }
+  .cutscene-actor { width: 96px; min-height: 138px; }
+  .cutscene-character { width: 72px; height: 120px; flex-basis: 120px; }
+  .cutscene-friendship-mark { margin-bottom: 28px; font-size: 22px; }
+  .cutscene-name { font-size: 6px; }
   .phase1-overlay-card p:not(.phase1-eyebrow) { font-size: 12px; }
   .puzzle-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 360px); }
   .puzzle-piece { max-height: 72px; }
@@ -491,4 +581,173 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   .phase1-controls { width: min(100%, 600px); padding: 0; }
   .phase1-pad { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 30px); gap: 3px; }
   .phase1-run-button, .phase1-interact-button { min-height: 32px; padding: 4px 10px; }
+}
+
+/* Fase 2 — festa rosa com quiz sobre Arthur e Malu */
+.phase2-screen {
+  z-index: 12;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow-y: auto;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #fbe0ec 0%, #efbfd4 100%);
+}
+.phase2-content {
+  width: min(100%, 1060px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  margin: auto;
+}
+.phase2-header {
+  position: relative;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 2px;
+}
+.phase2-stage-frame {
+  width: min(100%, calc(47svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: 47svh;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 4px solid #fff9fc;
+  outline: 3px solid #ce82a3;
+  background: #eeb7d0;
+  box-shadow: 6px 7px 0 #99597866, inset 0 0 0 3px #f7d1e0;
+}
+.phase2-stage-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.phase2-quiz-card {
+  width: min(100%, 860px);
+  margin: 3px auto 0;
+  padding: clamp(14px, 2.2vw, 22px);
+  border: 3px solid #fff9fc;
+  outline: 2px solid #d58baa;
+  background: #fff7fa;
+  box-shadow: 5px 6px 0 #a65e7d55, inset 0 0 0 3px #f7d7e4;
+  text-align: center;
+}
+.phase2-quiz-card h3 {
+  margin: 8px 0 12px;
+  color: #914d6b;
+  font-family: var(--pixel);
+  font-size: clamp(12px, 2vw, 17px);
+  line-height: 1.7;
+}
+.phase2-progress {
+  width: min(100%, 430px);
+  height: 9px;
+  margin: 0 auto 15px;
+  overflow: hidden;
+  border: 2px solid #d58baa;
+  background: #f7dce7;
+}
+.phase2-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #d96e9b 0 12px, #ed9fbd 12px 19px);
+  transition: width .25s steps(5, end);
+}
+.phase2-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.phase2-answer {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid #d990ad;
+  background: #ffe9f1;
+  color: #8d4c68;
+  box-shadow: 3px 4px 0 #e7b4c8;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.phase2-answer:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 1px 1px 0 #e7b4c8; }
+.phase2-answer.is-correct { border-color: #6b9b70; background: #e2f2dd; color: #426b49; }
+.phase2-answer.is-wrong { border-color: #d46e7a; background: #ffe0e3; color: #a04455; animation: answer-shake .25s steps(2, end); }
+.phase2-answer:disabled { opacity: .72; cursor: default; }
+.phase2-answer.is-unlocked { border-color: #68a36c; background: #dcf1dc; color: #3d7547; box-shadow: 3px 4px 0 #a7d0a6; }
+.phase2-no-answer { background: #fff0f3; }
+.phase2-yes-answer { background: #e0f3df; border-color: #83b98b; color: #47744d; }
+.phase2-feedback {
+  min-height: 22px;
+  margin: 12px 0 0;
+  color: #9b5b79;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+.phase2-overlay {
+  position: absolute;
+  z-index: 25;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  background: #74465e9c;
+  backdrop-filter: blur(3px);
+}
+.phase2-modal-card { width: min(560px, 94vw); }
+.phase2-victory-card h2 { color: #8f4e6c; }
+.phase2-victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.phase2-victory-actions .phase1-primary-button { margin-top: 0; }
+.phase2-header .phase1-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.phase1-replay-button { display: block; margin: 12px auto 0; }
+.phase-option.is-completed { border-color: #8fb68b; background: #f0faed; box-shadow: 4px 5px 0 #b5d5ae; }
+.phase-option.is-completed .phase-number { background: #9bc695; border-color: #78a873; }
+.phase-option.is-completed .phase-heart { color: #57905d; }
+@keyframes answer-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (max-width: 650px) {
+  .phase2-screen { padding-left: 7px; padding-right: 7px; }
+  .phase2-content { gap: 7px; }
+  .phase2-header { align-items: flex-start; }
+  .phase2-header .phase1-header-actions { gap: 4px; }
+  .phase2-stage-frame { width: 100%; max-height: 34svh; border-width: 3px; outline-width: 2px; }
+  .phase2-quiz-card { padding: 12px 10px; }
+  .phase2-quiz-card h3 { font-size: 11px; }
+  .phase2-answers { grid-template-columns: 1fr; gap: 7px; }
+  .phase2-answer { min-height: 40px; padding: 8px; font-size: 13px; }
+  .phase2-feedback { margin-top: 8px; font-size: 11px; }
+  .phase2-overlay { padding-left: 10px; padding-right: 10px; }
+  .phase2-victory-actions { flex-direction: column; }
+  .phase2-victory-actions button { width: min(100%, 280px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .phase2-screen { padding-top: 3px; padding-bottom: 3px; }
+  .phase2-content { gap: 3px; }
+  .phase2-stage-frame { width: min(100%, calc(41svh * 16 / 9)); max-height: 41svh; }
+  .phase2-quiz-card { padding: 7px 12px; }
+  .phase2-quiz-card h3 { margin: 4px 0; font-size: 10px; }
+  .phase2-progress { margin-bottom: 7px; }
+  .phase2-answer { min-height: 34px; padding: 5px 8px; font-size: 11px; }
 }

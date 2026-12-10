@@ -2,7 +2,8 @@ import { loadCharacterSprite, drawCharacterFrame } from './sprites.js';
 
 const WORLD = Object.freeze({ width: 960, height: 540 });
 const TOTAL_PIECES = 6;
-const SAVE_KEY = 'ourPinkWorld.phase1.v1';
+const SAVE_KEY = 'ourPinkWorld.phase1.v2';
+const PLAYER_RADIUS = 10;
 const ROUTE = [
   { x: 330, y: 135 }, // sala
   { x: 350, y: 215 }, // porta entre sala e cozinha
@@ -21,14 +22,22 @@ const WALLS = [
   { x: 692, y: 270, w: 228, h: 16 }
 ];
 const FURNITURE = [
-  { x: 92, y: 91, w: 154, h: 74 },       // sofá
-  { x: 250, y: 177, w: 88, h: 45 },      // mesa de centro
-  { x: 540, y: 124, w: 112, h: 64 },     // mesa cozinha
-  { x: 670, y: 70, w: 205, h: 42 },      // bancada
-  { x: 80, y: 332, w: 165, h: 104 },     // cama
-  { x: 285, y: 335, w: 66, h: 72 },      // guarda-roupa
-  { x: 760, y: 310, w: 132, h: 48 },     // estante
-  { x: 505, y: 405, w: 118, h: 46 }      // mesa de artesanato
+  // Colisores pequenos junto à base dos móveis: o personagem encosta no móvel,
+  // mas não fica preso por uma caixa invisível do tamanho inteiro do desenho.
+  { x: 104, y: 149, w: 130, h: 12 }, // base do sofá
+  { x: 262, y: 199, w: 64, h: 9 },   // base da mesa de centro
+  { x: 552, y: 166, w: 88, h: 12 },  // pernas da mesa da cozinha
+  { x: 682, y: 112, w: 181, h: 12 }, // base dos armários/bancada
+  { x: 445, y: 153, w: 47, h: 13 },  // base da geladeira
+  { x: 91, y: 422, w: 143, h: 13 },  // base da cama
+  { x: 294, y: 400, w: 48, h: 10 },  // pés do guarda-roupa
+  { x: 769, y: 351, w: 113, h: 10 }, // base da estante
+  { x: 514, y: 447, w: 99, h: 10 },  // pés da mesa de artesanato
+  { x: 352, y: 107, w: 18, h: 10 },  // vaso da planta da sala
+  { x: 862, y: 198, w: 17, h: 10 },  // vaso da planta da cozinha
+  { x: 878, y: 478, w: 17, h: 10 },  // vaso do ateliê
+  { x: 352, y: 190, w: 18, h: 9 },   // base da luminária
+  { x: 361, y: 465, w: 15, h: 8 }   // brinquedo no quarto
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -48,6 +57,7 @@ export function createPhase1({ onBack, onSave } = {}) {
   const puzzleConfirm = $('puzzle-confirm');
   const cutsceneText = $('cutscene-text');
   const cutsceneAdvance = $('cutscene-advance');
+  const replayButton = $('phase1-replay');
   const cutsceneKicker = $('cutscene-kicker');
 
   let maluImage = null;
@@ -74,9 +84,10 @@ export function createPhase1({ onBack, onSave } = {}) {
       drops: [],
       collected: [],
       completed: false,
-      puzzleSolved: false
+      puzzleSolved: false,
+      started: false
     };
-    if (!saved || saved.version !== 1) return fresh;
+    if (!saved || saved.version !== 2) return fresh;
     fresh.chases = clampNumber(saved.chases, 0, TOTAL_PIECES, 0);
     fresh.collected = Array.isArray(saved.collected)
       ? [...new Set(saved.collected.filter((n) => Number.isInteger(n) && n >= 0 && n < TOTAL_PIECES))]
@@ -87,6 +98,7 @@ export function createPhase1({ onBack, onSave } = {}) {
       : [];
     fresh.completed = Boolean(saved.completed);
     fresh.puzzleSolved = Boolean(saved.puzzleSolved);
+    fresh.started = Boolean(saved.started || saved.chases > 0 || (Array.isArray(saved.collected) && saved.collected.length > 0) || saved.puzzleSolved || saved.completed);
     if (saved.player && typeof saved.player === 'object') {
       fresh.player.x = clampNumber(saved.player.x, 65, 895, fresh.player.x);
       fresh.player.y = clampNumber(saved.player.y, 65, 475, fresh.player.y);
@@ -132,7 +144,7 @@ export function createPhase1({ onBack, onSave } = {}) {
   function readState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      return parsed && parsed.version === 1 ? parsed : null;
+      return parsed && parsed.version === 2 ? parsed : null;
     } catch (error) {
       console.warn('Não foi possível recuperar o progresso da Fase 1:', error);
       return null;
@@ -141,12 +153,13 @@ export function createPhase1({ onBack, onSave } = {}) {
 
   function getSaveData() {
     return {
-      version: 1,
+      version: 2,
       chases: state.chases,
       collected: [...state.collected],
       drops: state.drops.map(({ id, x, y }) => ({ id, x, y })),
       completed: state.completed,
       puzzleSolved: state.puzzleSolved,
+      started: state.started,
       player: { x: state.player.x, y: state.player.y, direction: state.player.direction },
       arthur: {
         x: state.arthur.x,
@@ -189,13 +202,14 @@ export function createPhase1({ onBack, onSave } = {}) {
 
   function start() {
     active = true;
-    intro.hidden = false;
+    intro.hidden = state.started;
     puzzleOverlay.hidden = true;
     cutsceneOverlay.hidden = true;
+    replayButton.hidden = true;
     if (state.completed) {
       intro.hidden = true;
       cutsceneOverlay.hidden = false;
-      cutsceneStep = cutsceneLines.length - 1;
+      cutsceneStep = cutsceneLines.length;
       showCutsceneStep();
     } else if (state.puzzleSolved) {
       intro.hidden = true;
@@ -240,7 +254,7 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   function isBlocked(x, y) {
-    const radius = 17;
+    const radius = PLAYER_RADIUS;
     if (x < 48 + radius || x > 912 - radius || y < 46 + radius || y > 492 - radius) return true;
     const colliders = [...WALLS, ...FURNITURE];
     return colliders.some((rect) =>
@@ -360,26 +374,65 @@ export function createPhase1({ onBack, onSave } = {}) {
   function draw() {
     ctx.clearRect(0, 0, WORLD.width, WORLD.height);
     drawHouse();
-    drawDrops();
-    if (state.arthur.visible && arthurImage) {
-      if (!state.arthur.running) {
-        state.arthur.direction = directionFromVector(state.player.x - state.arthur.x, state.player.y - state.arthur.y);
-      }
-      drawCharacterFrame(ctx, arthurImage, state.arthur.x - 36, state.arthur.y - 120, {
-        direction: state.arthur.direction,
-        variation: state.arthur.frame,
-        scale: 0.5
-      });
-      if (!state.arthur.running) drawSpeechBubble(state.arthur.x, state.arthur.y - 117);
-    }
-    if (maluImage) {
-      drawCharacterFrame(ctx, maluImage, state.player.x - 36, state.player.y - 120, {
-        direction: state.player.direction,
-        variation: state.player.frame,
-        scale: 0.5
-      });
-    }
+    drawWorldEntities();
     drawVignette();
+  }
+
+  // Objetos, brilhos e personagens são desenhados pela posição dos pés.
+  // Isso cria profundidade: Malu pode passar atrás da cama e à frente do tapete, por exemplo.
+  function drawWorldEntities() {
+    const entities = [
+      { depth: 114, draw: () => drawPlant(345, 76) },
+      { depth: 124, draw: () => drawCounter(670, 70, 205, 42) },
+      { depth: 159, draw: () => drawSofa(92, 91) },
+      { depth: 167, draw: () => drawFridge(440, 75) },
+      { depth: 175, draw: () => drawKitchenTable(540, 124) },
+      { depth: 200, draw: () => drawLamp(350, 150) },
+      { depth: 208, draw: () => drawCoffeeTable(250, 177) },
+      { depth: 208, draw: () => drawPlant(855, 170) },
+      { depth: 358, draw: () => drawBookshelf(760, 310) },
+      { depth: 407, draw: () => drawWardrobe(285, 335) },
+      { depth: 440, draw: () => drawBed(80, 332) },
+      { depth: 451, draw: () => drawCraftTable(505, 405) },
+      { depth: 476, draw: () => drawToy(350, 440) },
+      { depth: 488, draw: () => drawPlant(870, 450) }
+    ];
+
+    for (const drop of state.drops) {
+      if (!drop.collected) entities.push({ depth: drop.y + 14, draw: () => drawDrop(drop) });
+    }
+
+    if (state.arthur.visible && arthurImage) {
+      entities.push({ depth: state.arthur.y, draw: () => {
+        if (!state.arthur.running) {
+          state.arthur.direction = directionFromVector(state.player.x - state.arthur.x, state.player.y - state.arthur.y);
+        }
+        drawActorShadow(state.arthur.x, state.arthur.y);
+        drawCharacterFrame(ctx, arthurImage, state.arthur.x - 36, state.arthur.y - 120, {
+          direction: state.arthur.direction, variation: state.arthur.frame, scale: 0.5
+        });
+        if (!state.arthur.running) drawSpeechBubble(state.arthur.x, state.arthur.y - 117);
+      }});
+    }
+
+    if (maluImage) {
+      entities.push({ depth: state.player.y, draw: () => {
+        drawActorShadow(state.player.x, state.player.y);
+        drawCharacterFrame(ctx, maluImage, state.player.x - 36, state.player.y - 120, {
+          direction: state.player.direction, variation: state.player.frame, scale: 0.5
+        });
+      }});
+    }
+
+    entities.sort((a, b) => a.depth - b.depth);
+    entities.forEach((entity) => entity.draw());
+  }
+
+  function drawActorShadow(x, y) {
+    ctx.fillStyle = 'rgba(93, 54, 72, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function px(x, y, w, h, color) {
@@ -432,22 +485,16 @@ export function createPhase1({ onBack, onSave } = {}) {
 
     // Sala: sofá, mesinha, tapete e plantas.
     drawRug(70, 170, 250, 76, '#f7c3d6', '#fff0e6');
-    drawSofa(92, 91); drawCoffeeTable(250, 177);
-    drawPlant(345, 76); drawWallFrame(278, 58, '♡');
-    drawLamp(350, 150);
+    drawWallFrame(278, 58, '♡');
 
     // Cozinha: armários, bancada, mesa e geladeira.
-    drawCounter(670, 70, 205, 42); drawFridge(440, 75);
-    drawKitchenTable(540, 124); drawPlant(855, 170);
     drawWallFrame(750, 52, '♡');
 
     // Quarto: cama, guarda-roupa, tapete e bichinho.
     drawRug(72, 438, 260, 45, '#f4c0d4', '#fff0e6');
-    drawBed(80, 332); drawWardrobe(285, 335); drawToy(350, 440);
     drawWallFrame(270, 302, '★');
 
     // Ateliê: estante e mesa de artesanato.
-    drawBookshelf(760, 310); drawCraftTable(505, 405); drawPlant(870, 450);
     drawWallFrame(450, 302, '♡');
 
     // Placas discretas dos cômodos.
@@ -499,25 +546,41 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   function drawSofa(x, y) {
-    px(x - 4, y + 12, 162, 60, '#8f526d');
-    px(x, y + 7, 154, 58, '#d77fa3');
-    px(x + 8, y, 138, 48, '#f0a7c1');
-    px(x + 13, y + 8, 55, 35, '#f8d0df'); px(x + 82, y + 8, 55, 35, '#f8d0df');
-    px(x + 73, y + 8, 5, 38, '#bf6e91');
-    px(x + 10, y + 58, 10, 10, '#a75c77'); px(x + 138, y + 58, 10, 10, '#a75c77');
+    // Sofá de dois lugares com braços, almofadas, pesponto e pés aparentes.
+    px(x + 8, y + 58, 138, 13, '#7b4a60');
+    px(x + 15, y + 62, 12, 8, '#694153'); px(x + 125, y + 62, 12, 8, '#694153');
+    px(x - 4, y + 13, 162, 53, '#8f526d');
+    px(x, y + 8, 154, 54, '#c86f93');
+    px(x + 7, y + 2, 140, 48, '#ed9fbc');
+    px(x + 12, y + 8, 59, 36, '#f9d6e2'); px(x + 83, y + 8, 59, 36, '#f9d6e2');
+    px(x + 72, y + 7, 7, 39, '#bd6b8e');
+    px(x + 4, y + 1, 13, 50, '#d980a2'); px(x + 137, y + 1, 13, 50, '#d980a2');
+    px(x + 19, y + 12, 30, 3, '#fff1f5'); px(x + 91, y + 12, 30, 3, '#fff1f5');
+    px(x + 27, y + 20, 10, 7, '#f3abc4'); px(x + 99, y + 20, 10, 7, '#f3abc4');
+    px(x + 75, y + 16, 3, 18, '#a95679');
   }
 
   function drawCoffeeTable(x, y) {
-    px(x + 5, y + 30, 78, 8, '#9a6170');
-    px(x, y, 88, 31, '#bd7c69'); px(x + 4, y + 4, 80, 22, '#f2c6a0');
-    px(x + 36, y + 8, 16, 12, '#e98eae'); px(x + 40, y + 10, 8, 8, '#fff4ee');
+    px(x + 9, y + 28, 72, 10, '#8b5864');
+    px(x + 12, y + 26, 7, 13, '#a66b66'); px(x + 70, y + 26, 7, 13, '#a66b66');
+    px(x + 2, y + 3, 84, 28, '#9b5b62');
+    px(x, y, 88, 27, '#c98770'); px(x + 4, y + 4, 80, 18, '#f3d0ae');
+    line(x + 9, y + 8, x + 77, y + 8, '#fff0d9', 2);
+    px(x + 18, y + 12, 12, 7, '#d89a78'); px(x + 55, y + 10, 17, 9, '#d89a78');
+    // revista e xícara sobre a mesa
+    px(x + 34, y + 9, 17, 11, '#e98eae'); px(x + 37, y + 12, 11, 5, '#fff4ee');
+    px(x + 65, y + 10, 8, 6, '#fff7ed'); px(x + 73, y + 11, 4, 4, '#fff7ed');
   }
 
   function drawPlant(x, y) {
-    px(x + 8, y + 22, 18, 16, '#bc7184'); px(x + 5, y + 20, 24, 5, '#e8a1ad');
-    px(x + 10, y + 7, 6, 15, '#639c78'); px(x + 17, y, 7, 22, '#79ae80');
-    px(x + 1, y + 8, 15, 7, '#7bb484'); px(x + 16, y + 10, 15, 8, '#92bf8d');
-    px(x + 11, y + 10, 5, 5, '#ef9bb9');
+    // Folhas em camadas e vaso facetado com borda clara.
+    px(x + 8, y + 31, 18, 10, 'rgba(99,65,78,.20)');
+    px(x + 8, y + 23, 19, 15, '#9d5d78'); px(x + 5, y + 21, 25, 6, '#e7a0b5');
+    px(x + 8, y + 25, 19, 3, '#f4c2cd');
+    px(x + 13, y + 11, 5, 13, '#4f896b'); px(x + 20, y + 7, 6, 18, '#568f70');
+    px(x + 1, y + 10, 17, 8, '#83b982'); px(x + 17, y + 12, 17, 8, '#a1c98c');
+    px(x + 8, y + 2, 13, 9, '#6da978'); px(x + 19, y, 10, 12, '#78b581');
+    px(x + 12, y + 12, 5, 5, '#f3a0bb'); px(x + 18, y + 15, 4, 4, '#f6d59a');
   }
 
   function drawWallFrame(x, y, symbol) {
@@ -533,37 +596,58 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   function drawCounter(x, y, w, h) {
-    px(x, y + h - 5, w, 12, '#9f6370'); px(x, y, w, h, '#e1a2a4');
-    px(x + 5, y + 5, w - 10, h - 10, '#f9d9d0');
+    px(x + 4, y + h + 2, w - 2, 8, '#835363');
+    px(x, y + h - 5, w, 15, '#9e6371'); px(x, y + 5, w, h - 3, '#d98e9e');
+    px(x + 3, y, w - 6, 10, '#a86278'); px(x + 7, y + 2, w - 14, 5, '#fff0df');
     for (let i = 0; i < 5; i += 1) {
-      px(x + 10 + i * 38, y + 10, 30, 3, '#cf8c96');
-      px(x + 10 + i * 38, y + 18, 30, 12, '#f1c0c8');
+      const cx = x + 10 + i * 38;
+      px(cx, y + 12, 31, 25, '#f6d7ce'); px(cx + 2, y + 14, 27, 20, '#f0c4c5');
+      px(cx + 13, y + 19, 5, 3, '#a86677'); px(cx + 5, y + 38, 22, 3, '#b87580');
     }
+    px(x + 18, y - 1, 26, 2, '#fff2e2'); px(x + w - 48, y - 1, 27, 2, '#fff2e2');
   }
 
   function drawFridge(x, y) {
-    px(x, y, 56, 92, '#9a6876'); px(x + 4, y + 4, 48, 84, '#fff2eb');
-    px(x + 7, y + 9, 42, 32, '#d3e9e8'); px(x + 7, y + 45, 42, 39, '#f7e3dc');
-    px(x + 42, y + 18, 3, 14, '#ad8290'); px(x + 42, y + 55, 3, 18, '#ad8290');
-    px(x + 16, y + 16, 13, 8, '#e98eb1');
+    px(x + 7, y + 87, 45, 8, 'rgba(81,53,66,.23)');
+    px(x, y, 56, 91, '#966477'); px(x + 3, y + 3, 50, 85, '#fff7ef');
+    px(x + 7, y + 8, 42, 33, '#c6e2df'); px(x + 9, y + 10, 38, 28, '#d9efea');
+    px(x + 7, y + 44, 42, 40, '#f5e2d8'); px(x + 9, y + 47, 38, 34, '#fff0e8');
+    px(x + 42, y + 17, 4, 15, '#a77a87'); px(x + 42, y + 55, 4, 18, '#a77a87');
+    px(x + 15, y + 15, 13, 8, '#e98eb1'); px(x + 29, y + 17, 6, 5, '#f5d48c');
+    px(x + 6, y + 42, 44, 3, '#c8a0a0');
   }
 
   function drawKitchenTable(x, y) {
-    px(x + 9, y + 42, 94, 9, '#a66a72'); px(x + 12, y + 7, 8, 48, '#a66a72'); px(x + 92, y + 7, 8, 48, '#a66a72');
-    px(x, y, 112, 42, '#c88478'); px(x + 5, y + 5, 102, 32, '#f0cfb1');
-    px(x + 45, y + 10, 20, 17, '#e98bae'); px(x + 51, y + 14, 8, 8, '#fff0e8');
+    // Tampo com borda, quatro pernas e cadeiras pequenas ao redor.
+    px(x + 12, y + 48, 92, 9, 'rgba(91,58,66,.22)');
+    px(x + 15, y + 29, 8, 29, '#98606a'); px(x + 89, y + 29, 8, 29, '#98606a');
+    px(x + 3, y + 32, 19, 24, '#b97584'); px(x + 90, y + 32, 19, 24, '#b97584');
+    px(x + 5, y + 28, 16, 5, '#f0c2ce'); px(x + 91, y + 28, 16, 5, '#f0c2ce');
+    px(x, y + 2, 112, 39, '#a76670'); px(x + 3, y, 106, 35, '#ce8a79');
+    px(x + 7, y + 4, 98, 26, '#f0d5bb'); px(x + 10, y + 7, 92, 3, '#fff0d7');
+    px(x + 42, y + 10, 28, 18, '#e98bae'); px(x + 47, y + 13, 18, 12, '#fff0e8');
+    px(x + 51, y + 16, 9, 6, '#efc6a2');
   }
 
   function drawBed(x, y) {
-    px(x, y + 12, 165, 96, '#8d566a'); px(x + 5, y + 5, 155, 92, '#d68ba6');
-    px(x + 12, y + 12, 141, 75, '#fff0e8'); px(x + 18, y + 15, 55, 24, '#f3bdd1');
-    px(x + 81, y + 15, 61, 24, '#f3bdd1'); px(x + 13, y + 48, 139, 36, '#e98fb2');
-    px(x + 77, y + 48, 10, 36, '#f7c7d9');
+    px(x + 8, y + 94, 150, 13, 'rgba(91,55,70,.22)');
+    px(x - 2, y + 6, 169, 98, '#8d566a'); px(x + 4, y + 1, 157, 97, '#c77e98');
+    px(x + 10, y + 8, 145, 82, '#fff0e8');
+    px(x + 15, y + 12, 59, 25, '#f6c5d6'); px(x + 84, y + 12, 62, 25, '#f6c5d6');
+    px(x + 20, y + 15, 45, 3, '#fff7f2'); px(x + 90, y + 15, 46, 3, '#fff7f2');
+    px(x + 12, y + 45, 141, 40, '#e98fb2'); px(x + 78, y + 45, 9, 40, '#f8c9da');
+    px(x + 15, y + 88, 14, 10, '#8a5364'); px(x + 144, y + 88, 14, 10, '#8a5364');
+    px(x + 68, y + 51, 21, 17, '#fff0df'); px(x + 75, y + 55, 8, 8, '#e98fb2');
   }
 
   function drawWardrobe(x, y) {
-    px(x, y, 66, 72, '#98616e'); px(x + 4, y + 4, 58, 64, '#d99a91');
-    px(x + 32, y + 5, 3, 61, '#a96e78'); px(x + 25, y + 31, 4, 4, '#f5d49b'); px(x + 39, y + 31, 4, 4, '#f5d49b');
+    px(x + 5, y + 67, 57, 9, 'rgba(91,55,70,.23)');
+    px(x - 2, y + 3, 70, 72, '#845466'); px(x, y, 66, 69, '#b97782');
+    px(x + 4, y + 5, 28, 58, '#e8b4a8'); px(x + 34, y + 5, 28, 58, '#e8b4a8');
+    px(x + 7, y + 8, 22, 52, '#f2c9b9'); px(x + 37, y + 8, 22, 52, '#f2c9b9');
+    px(x + 31, y + 5, 4, 59, '#995f70');
+    px(x + 25, y + 32, 4, 5, '#f5d49b'); px(x + 38, y + 32, 4, 5, '#f5d49b');
+    px(x + 9, y + 2, 47, 3, '#f7dbca');
   }
 
   function drawToy(x, y) {
@@ -573,18 +657,29 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   function drawBookshelf(x, y) {
-    px(x, y + 5, 132, 43, '#976274'); px(x + 4, y, 124, 42, '#d69b86');
-    px(x + 5, y + 18, 122, 5, '#a66a70');
+    px(x + 5, y + 42, 123, 12, 'rgba(91,55,70,.22)');
+    px(x - 2, y + 5, 136, 47, '#845363'); px(x, y, 132, 46, '#b87879');
+    px(x + 5, y + 4, 122, 37, '#e6b49b');
+    px(x + 5, y + 19, 122, 5, '#9c5d66'); px(x + 5, y + 37, 122, 5, '#9c5d66');
     const colors = ['#e78bac', '#8cabb2', '#e6c17d', '#b77fa1', '#9bb987', '#d77b8d'];
-    for (let i = 0; i < 6; i += 1) px(x + 11 + i * 18, y + 4 + (i % 2) * 3, 12, 14, colors[i]);
-    for (let i = 0; i < 5; i += 1) px(x + 13 + i * 21, y + 25, 14, 14, colors[(i + 2) % colors.length]);
+    const heights = [13, 16, 11, 15, 12, 14];
+    for (let i = 0; i < 6; i += 1) {
+      px(x + 11 + i * 18, y + 5 + (i % 2) * 2, 12, heights[i], colors[i]);
+      px(x + 13 + i * 18, y + 7 + (i % 2) * 2, 3, heights[i] - 4, '#fff0d9');
+    }
+    for (let i = 0; i < 5; i += 1) px(x + 13 + i * 21, y + 25, 14, 11, colors[(i + 2) % colors.length]);
+    px(x + 9, y + 43, 114, 3, '#f1d2b5');
   }
 
   function drawCraftTable(x, y) {
-    px(x + 6, y + 36, 108, 10, '#986174'); px(x, y, 118, 37, '#d29a88');
-    px(x + 5, y + 5, 108, 25, '#f4d4bd');
-    px(x + 19, y + 10, 24, 15, '#e58eb0'); px(x + 61, y + 9, 28, 18, '#9dbbc0');
-    px(x + 93, y + 11, 10, 12, '#f0c66f');
+    px(x + 8, y + 39, 104, 12, 'rgba(91,55,70,.22)');
+    px(x + 10, y + 27, 8, 26, '#8a5964'); px(x + 98, y + 27, 8, 26, '#8a5964');
+    px(x + 2, y + 5, 114, 36, '#9d6574'); px(x, y, 118, 35, '#d39a88');
+    px(x + 5, y + 4, 108, 25, '#f4d8c2'); px(x + 8, y + 6, 102, 3, '#fff4e5');
+    px(x + 16, y + 10, 27, 15, '#e58eb0'); px(x + 20, y + 13, 19, 9, '#f7bfd1');
+    px(x + 57, y + 8, 30, 18, '#9dbbc0'); px(x + 61, y + 11, 22, 12, '#e5f1e7');
+    px(x + 94, y + 9, 11, 14, '#f0c66f'); px(x + 97, y + 5, 5, 5, '#fff1bb');
+    px(x + 45, y + 16, 7, 7, '#bd6a8b');
   }
 
   function drawFlower(x, y, color) {
@@ -592,16 +687,15 @@ export function createPhase1({ onBack, onSave } = {}) {
     px(x + 4, y + 8, 5, 5, color); px(x + 4, y + 4, 5, 5, '#f8da8e');
   }
 
-  function drawDrops() {
-    for (const drop of state.drops) {
-      if (drop.collected) continue;
-      const pulse = Math.sin(elapsed * 5 + drop.id) * 3;
-      px(drop.x - 15, drop.y - 9 + pulse, 30, 23, '#9b526f');
-      px(drop.x - 13, drop.y - 13 + pulse, 26, 23, '#ffe7a7');
-      px(drop.x - 10, drop.y - 10 + pulse, 20, 17, '#e68bad');
-      ctx.fillStyle = '#fff8f0'; ctx.font = 'bold 13px Trebuchet MS'; ctx.textAlign = 'center';
-      ctx.fillText('✦', drop.x, drop.y + 3 + pulse);
-    }
+  function drawDrop(drop) {
+    const pulse = Math.sin(elapsed * 5 + drop.id) * 3;
+    ctx.fillStyle = 'rgba(105, 63, 82, .18)';
+    ctx.beginPath(); ctx.ellipse(drop.x, drop.y + 8, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+    px(drop.x - 15, drop.y - 9 + pulse, 30, 23, '#9b526f');
+    px(drop.x - 13, drop.y - 13 + pulse, 26, 23, '#ffe7a7');
+    px(drop.x - 10, drop.y - 10 + pulse, 20, 17, '#e68bad');
+    ctx.fillStyle = '#fff8f0'; ctx.font = 'bold 13px Trebuchet MS'; ctx.textAlign = 'center';
+    ctx.fillText('✦', drop.x, drop.y + 3 + pulse);
   }
 
   function drawSpeechBubble(x, y) {
@@ -702,23 +796,63 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   const cutsceneLines = [
-    { speaker: 'MALU', text: 'HAHAHAHA! Você estava me espionando esse tempo todo, Arthur?' },
-    { speaker: 'ARTHUR', text: 'Eu só queria falar com você... mas fiquei com vergonha.' },
-    { speaker: 'MALU', text: 'Então não precisa mais fugir! A gente pode conversar e brincar junto.' },
-    { speaker: 'NARRADOR', text: 'Os dois começam a rir. A timidez vira uma amizade que vai ficar guardada para sempre.' },
-    { speaker: 'OUR PINK WORLD', text: 'Parabéns, vocês agora são melhores amigos! ♡' }
+    { speaker: 'ARTHUR', text: 'Tu nunca viu naruto não?', mood: 'shy' },
+    { speaker: 'MALU', text: 'HAHAHA é sério?', mood: 'laugh' },
+    { speaker: 'ARTHUR', text: 'É queria falar com você mas tava com vergonha', mood: 'shy' },
+    { speaker: 'MALU', text: 'Tudo bem, meu nome é Malu, prazer!', mood: 'happy' },
+    { speaker: 'ARTHUR', text: 'Quer ver anime comigo?', mood: 'hopeful' },
+    { speaker: 'MALU', text: 'Quero, esquisito!', mood: 'happy' }
   ];
 
   function showCutsceneStep() {
+    const maluActor = $('cutscene-actor-malu');
+    const arthurActor = $('cutscene-actor-arthur');
+    const duo = $('cutscene-duo');
+    duo.hidden = false;
+    duo.classList.remove('is-celebrating');
+    maluActor.className = 'cutscene-actor actor-malu';
+    arthurActor.className = 'cutscene-actor actor-arthur';
+    $('malu-emote').textContent = '';
+    $('arthur-emote').textContent = '';
+
+    if (cutsceneStep >= cutsceneLines.length) {
+      cutsceneKicker.textContent = 'OUR PINK WORLD';
+      cutsceneText.textContent = 'Parabéns, vocês agora são amigos! ♡';
+      duo.classList.add('is-celebrating');
+      maluActor.classList.add('is-happy');
+      arthurActor.classList.add('is-happy');
+      $('malu-emote').textContent = '♡';
+      $('arthur-emote').textContent = '✦';
+      cutsceneAdvance.textContent = 'Voltar às fases ♡';
+      replayButton.hidden = false;
+      return;
+    }
+
     const step = cutsceneLines[cutsceneStep];
     cutsceneKicker.textContent = step.speaker;
     cutsceneText.textContent = step.text;
-    cutsceneAdvance.textContent = cutsceneStep === cutsceneLines.length - 1 ? 'Voltar às fases ♡' : 'Continuar';
-    $('cutscene-duo').hidden = false;
+    cutsceneAdvance.textContent = 'Continuar';
+    replayButton.hidden = true;
+
+    const activeActor = step.speaker === 'MALU' ? maluActor : arthurActor;
+    activeActor.classList.add('is-speaking');
+    if (step.mood === 'laugh') {
+      maluActor.classList.add('is-laughing');
+      $('malu-emote').textContent = 'HAHA!';
+    } else if (step.mood === 'happy') {
+      activeActor.classList.add('is-happy');
+      if (step.speaker === 'MALU') $('malu-emote').textContent = '♡';
+    } else if (step.mood === 'shy') {
+      $('arthur-emote').textContent = '…';
+      arthurActor.classList.add('is-shy');
+    } else if (step.mood === 'hopeful') {
+      $('arthur-emote').textContent = '♪';
+      arthurActor.classList.add('is-happy');
+    }
   }
 
   function advanceCutscene() {
-    if (cutsceneStep < cutsceneLines.length - 1) {
+    if (cutsceneStep < cutsceneLines.length) {
       cutsceneStep += 1;
       showCutsceneStep();
       return;
@@ -767,7 +901,9 @@ export function createPhase1({ onBack, onSave } = {}) {
       if (typeof onBack === 'function') onBack({ completed: state.completed, phase: 1 });
     });
     $('phase1-begin').addEventListener('click', () => {
+      state.started = true;
       intro.hidden = true;
+      saveProgress();
       setHint('Aproxime-se de Arthur para assustá-lo. Recolha os brilhos com INTERAGIR.');
     });
     $('puzzle-confirm').addEventListener('click', () => {
@@ -793,10 +929,12 @@ export function createPhase1({ onBack, onSave } = {}) {
       if (key === 'e' || event.key === ' ' || event.key === 'Enter') {
         if (!puzzleOverlay.hidden || !cutsceneOverlay.hidden || !intro.hidden) return;
         handleInteract();
-      } else if (event.key === 'Escape' && puzzleOverlay.hidden && cutsceneOverlay.hidden) {
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
         saveProgress();
         stop();
         if (typeof onBack === 'function') onBack({ completed: state.completed, phase: 1 });
+        return;
       }
       keys.add(key);
     });
@@ -828,6 +966,12 @@ export function createPhase1({ onBack, onSave } = {}) {
     state.collected = [];
     state.completed = false;
     state.puzzleSolved = false;
+    state.started = false;
+    intro.hidden = false;
+    puzzleOverlay.hidden = true;
+    cutsceneOverlay.hidden = true;
+    replayButton.hidden = true;
+    cutsceneStep = 0;
     saveProgress();
     updateCounter();
     draw();

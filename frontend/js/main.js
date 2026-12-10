@@ -1,4 +1,5 @@
 import { createPhase1 } from './phase1.js';
+import { createPhase2 } from './phase2.js';
 
 (() => {
   'use strict';
@@ -8,6 +9,7 @@ import { createPhase1 } from './phase1.js';
     home: document.getElementById('home-screen'),
     phases: document.getElementById('phase-screen'),
     phase1: document.getElementById('phase1-screen'),
+    phase2: document.getElementById('phase2-screen'),
     credits: document.getElementById('credits-screen')
   };
 
@@ -28,14 +30,27 @@ import { createPhase1 } from './phase1.js';
   const phase1 = createPhase1({
     onBack: ({ completed } = {}) => {
       if (completed) {
-        const subtitle = phaseButtons[0]?.querySelector('small');
-        if (subtitle) subtitle.textContent = 'Concluída! ♡';
-        showToast('Fase 1 concluída! Vocês são melhores amigos! ♡');
+        markPhaseCompleted(1);
+        showToast('Fase 1 concluída! Vocês agora são amigos! ♡');
       }
       showScreen('phases');
       saveGame(false);
     },
     onSave: () => saveGame(false)
+  });
+
+  const phase2 = createPhase2({
+    onBack: ({ completed } = {}) => {
+      if (completed) markPhaseCompleted(2);
+      showScreen('phases');
+      saveGame(false);
+    },
+    onSave: () => saveGame(false),
+    onComplete: () => {
+      markPhaseCompleted(2);
+      saveGame(false);
+      showToast('Fase 2 concluída! Vocês agora são melhores amigos! 💚');
+    }
   });
 
   function readSave() {
@@ -54,10 +69,11 @@ import { createPhase1 } from './phase1.js';
   function saveGame(showMessage = true) {
     const saveData = {
       version: 1,
-      currentScreen: ['phases', 'phase1'].includes(currentScreen) ? currentScreen : 'home',
+      currentScreen: ['phases', 'phase1', 'phase2'].includes(currentScreen) ? currentScreen : 'home',
       selectedMenuIndex,
       selectedPhaseIndex,
       phase1: phase1.getSaveData(),
+      phase2: phase2.getSaveData(),
       savedAt: new Date().toISOString()
     };
 
@@ -88,11 +104,23 @@ import { createPhase1 } from './phase1.js';
       showScreen('phase1');
       phase1.start();
     }
-    const progress = phase1.getSaveData();
-    if (progress.completed) {
-      const subtitle = phaseButtons[0]?.querySelector('small');
-      if (subtitle) subtitle.textContent = 'Concluída! ♡';
+    if (data.currentScreen === 'phase2') {
+      showScreen('phase2');
+      phase2.start();
     }
+    refreshPhaseCards();
+  }
+
+  function markPhaseCompleted(number) {
+    const button = phaseButtons.find((item) => Number(item.dataset.phase) === number);
+    const subtitle = button?.querySelector('small');
+    if (subtitle) subtitle.textContent = 'Concluída · jogar novamente ↶';
+    button?.classList.add('is-completed');
+  }
+
+  function refreshPhaseCards() {
+    if (phase1.isCompleted()) markPhaseCompleted(1);
+    if (phase2.isCompleted()) markPhaseCompleted(2);
   }
 
   function showToast(message) {
@@ -122,6 +150,7 @@ import { createPhase1 } from './phase1.js';
       element.classList.toggle('is-active', active);
     });
     if (name !== 'phase1') phase1.stop();
+    if (name !== 'phase2') phase2.stop();
     currentScreen = name;
   }
 
@@ -153,8 +182,17 @@ import { createPhase1 } from './phase1.js';
   }
 
   function openPhaseOne() {
+    // Ao selecionar uma fase já concluída, começa uma nova partida dela.
+    if (phase1.isCompleted()) phase1.reset();
     showScreen('phase1');
     phase1.start();
+    saveGame(false);
+  }
+
+  function openPhaseTwo() {
+    if (phase2.isCompleted()) phase2.reset();
+    showScreen('phase2');
+    phase2.start();
     saveGame(false);
   }
 
@@ -189,11 +227,13 @@ import { createPhase1 } from './phase1.js';
       updatePhaseSelection();
       if (Number(button.dataset.phase) === 1) {
         openPhaseOne();
+      } else if (Number(button.dataset.phase) === 2) {
+        openPhaseTwo();
       } else {
         const phaseName = button.querySelector('.phase-name').textContent;
         showDialog(
           'Essa história está chegando! ♡',
-          `A fase ${index + 1} — ${phaseName} — ainda está sendo preparada. A primeira aventura já está disponível!`,
+          `A fase ${index + 1} — ${phaseName} — ainda está sendo preparada. As duas primeiras aventuras já estão disponíveis!`,
           button
         );
       }
@@ -252,6 +292,7 @@ import { createPhase1 } from './phase1.js';
   });
 
   restoreSave();
+  refreshPhaseCards();
   updateMenuSelection();
   updatePhaseSelection();
 })();
