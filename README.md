@@ -34,13 +34,27 @@ our-pink-world/
 
 - Tela inicial rosa com os botões Iniciar, Salvar e Créditos especiais.
 - Seleção das cinco fases; a Fase 1 está jogável. As fases 2 a 5 ainda são provisórias.
-- Fase 1: casa de madeira vista de cima, dividida em sala, cozinha, quarto e ateliê, com decoração rosa.
+- Fase 1: casa de madeira vista de cima, dividida em sala, cozinha, quarto e ateliê, com decoração em tons de rosa.
 - Malu criança é a personagem controlada. Arthur criança observa de longe e foge quando Malu se aproxima.
 - Cada aproximação dispara uma perseguição e deixa um dos seis objetos colecionáveis no caminho.
 - Depois de recolher os seis objetos, abre um quebra-cabeça 3 x 2 com a imagem fornecida pelo usuário.
-- Ao concluir o quebra-cabeça, acontece a cutscene de conversa e amizade.
+- Os móveis têm detalhes em pixel art, sombras e contornos; os personagens e os objetos usam ordenação por profundidade para que um móvel possa aparecer na frente do personagem quando ele passa atrás dele.
+- As hitboxes dos móveis foram reduzidas para áreas pequenas junto às bases, e a área de colisão do personagem também foi ajustada para permitir circular mais perto dos objetos.
+- O botão **← Fases** permanece acessível durante a introdução, a exploração, o quebra-cabeça e a cutscene; voltar não apaga as peças recolhidas. A tecla **Esc** faz a mesma coisa no computador.
+- Ao concluir o quebra-cabeça, acontece uma cutscene com animações de fala, alegria e risada da Malu. A conversa termina com os dois se tornando amigos, sem antecipar a fase de melhores amigos.
 - Controles por teclado e por botões de toque, com botão para correr e interagir.
-- Salvamento local do progresso no navegador/aparelho.
+- Salvamento local do progresso no navegador/aparelho. Esta revisão usa uma nova versão da chave de salvamento da Fase 1 para evitar que posições/progresso antigos prejudiquem os novos colisores e a cutscene; ao abrir a atualização pela primeira vez, a Fase 1 começa novamente.
+
+### Diálogo após o quebra-cabeça
+
+1. **Arthur:** Tu nunca viu naruto não?
+2. **Malu:** HAHAHA é sério?
+3. **Arthur:** É queria falar com você mas tava com vergonha
+4. **Malu:** Tudo bem, meu nome é Malu, prazer!
+5. **Arthur:** Quer ver anime comigo?
+6. **Malu:** Quero, esquisito!
+
+Depois da última fala, a tela mostra: **Parabéns, vocês agora são amigos!**
 
 ## Controles da Fase 1
 
@@ -56,7 +70,8 @@ our-pink-world/
 - Setas ou **W A S D**: movimentar.
 - **Shift**: correr.
 - **E**, **Enter** ou **Espaço**: interagir/recolher.
-- **Esc**: voltar à seleção de fases.
+- **Esc**: voltar à seleção de fases, inclusive durante a introdução, o quebra-cabeça ou a cutscene.
+- **← Fases**: botão no topo da tela para voltar à seleção de fases sem perder o progresso.
 
 ## Como testar no computador
 

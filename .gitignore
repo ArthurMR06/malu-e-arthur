@@ -1,0 +1,12 @@
+# Python / backend futuro
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Editor e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
