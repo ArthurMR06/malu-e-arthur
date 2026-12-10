@@ -1,65 +1,102 @@
 # Our Pink World ♡
 
-Jogo de romance em pixel art para Arthur e Malu. O projeto está separado em frontend e backend para facilitar o desenvolvimento das próximas fases.
+Jogo de romance em pixel art para Arthur e Malu, com foco em celulares. O frontend roda no navegador e é publicado pelo GitHub Pages; a pasta `backend/` fica reservada para uma futura API.
 
-## Estrutura atual
+## Estrutura do projeto
 
 ```text
 our-pink-world/
-├── frontend/                 # Parte visual que roda no navegador
+├── frontend/
 │   ├── index.html
+│   ├── personagens-preview.html
 │   ├── css/
 │   │   └── style.css
 │   ├── js/
-│   │   └── main.js
+│   │   ├── main.js
+│   │   ├── sprites.js
+│   │   └── phase1.js
 │   └── assets/
-│       └── cenarios/
-│           └── coracao.svg
-├── backend/                  # Reservado para a futura API (ainda não implementada)
-│   └── README.md
-└── .github/
-    └── workflows/
-        └── deploy-pages.yml  # Publica somente a pasta frontend no GitHub Pages
+│       ├── cenarios/
+│       ├── personagens/
+│       │   ├── malu-crianca.png
+│       │   ├── arthur-crianca.png
+│       │   ├── malu-adulta.png
+│       │   └── arthur-adulto.png
+│       └── quebra-cabeca/
+│           └── naruto-sasuke.webp
+├── backend/                  # reservado para futura API
+├── .github/workflows/
+│   └── deploy-pages.yml      # publica somente frontend/
+└── README.md
 ```
 
-## Alterações nesta versão
+## O que já está implementado
 
-- Removidos os laços desenhados por CSS/HTML. Os enfeites em emoji, como 🎀, foram mantidos.
-- Removido o botão **Sair**.
-- Menu inicial com três opções: **Iniciar o jogo**, **Salvar** e **Créditos especiais**.
-- Mantidas a seleção com coração, a transição para a escolha das fases, a cartinha provisória e o salvamento local.
-- Separadas as pastas `frontend/` e `backend/`.
+- Tela inicial rosa com os botões Iniciar, Salvar e Créditos especiais.
+- Seleção das cinco fases; a Fase 1 está jogável. As fases 2 a 5 ainda são provisórias.
+- Fase 1: casa de madeira vista de cima, dividida em sala, cozinha, quarto e ateliê, com decoração rosa.
+- Malu criança é a personagem controlada. Arthur criança observa de longe e foge quando Malu se aproxima.
+- Cada aproximação dispara uma perseguição e deixa um dos seis objetos colecionáveis no caminho.
+- Depois de recolher os seis objetos, abre um quebra-cabeça 3 x 2 com a imagem fornecida pelo usuário.
+- Ao concluir o quebra-cabeça, acontece a cutscene de conversa e amizade.
+- Controles por teclado e por botões de toque, com botão para correr e interagir.
+- Salvamento local do progresso no navegador/aparelho.
+
+## Controles da Fase 1
+
+### Celular
+
+- Use as setas na parte inferior para movimentar Malu.
+- Segure **Correr** para andar mais rápido.
+- Aproxime-se dos brilhos deixados por Arthur e toque em **Interagir** para recolher os objetos.
+- No quebra-cabeça, toque em uma peça e depois no espaço onde ela encaixa.
+
+### Computador
+
+- Setas ou **W A S D**: movimentar.
+- **Shift**: correr.
+- **E**, **Enter** ou **Espaço**: interagir/recolher.
+- **Esc**: voltar à seleção de fases.
 
 ## Como testar no computador
 
-O jeito mais simples é abrir `frontend/index.html` no navegador. Também é possível iniciar um servidor local:
+Como o jogo usa módulos JavaScript (`type="module"`), não abra o `index.html` com duplo clique (`file://`). Use um servidor local.
 
-```bash
-cd frontend
-python -m http.server 8000
-```
+1. Abra um terminal dentro da pasta `frontend/`.
+2. Execute:
 
-Depois, abra `http://localhost:8000` no navegador.
+   ```bash
+   python -m http.server 8000
+   ```
+
+3. No navegador, acesse `http://localhost:8000/`.
+
+Se o computador não tiver Python, também é possível usar a extensão **Live Server** do Visual Studio Code. No celular, o jeito mais simples de testar é publicar pelo GitHub Pages e abrir o endereço gerado.
 
 ## Como publicar no GitHub Pages
 
-O fluxo pronto em `.github/workflows/deploy-pages.yml` envia **somente a pasta `frontend/`** ao GitHub Pages. Assim, o backend fica no repositório, mas não é publicado como parte do site.
+O workflow `.github/workflows/deploy-pages.yml` envia somente a pasta `frontend/` ao GitHub Pages. O backend permanece no repositório e não é publicado como site.
 
-1. Crie um repositório chamado `our-pink-world` no GitHub.
-2. Envie todos os arquivos e pastas deste projeto para a raiz do repositório. É importante enviar também a pasta oculta `.github/` e o arquivo `deploy-pages.yml` que está dentro dela.
-3. No repositório, abra **Settings → Pages**.
-4. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-5. Abra a aba **Actions** e confira a execução do workflow **Publicar frontend no GitHub Pages**. A publicação será iniciada automaticamente quando você enviar os arquivos para a branch `main`.
-6. Quando a execução terminar com sucesso, o endereço do site aparecerá em **Settings → Pages**. O formato será `https://SEU-USUARIO.github.io/our-pink-world/`.
+1. Extraia todos os arquivos do ZIP do projeto.
+2. Envie o conteúdo extraído para a raiz do repositório `our-pink-world`, preservando as pastas `frontend/`, `backend/` e `.github/`.
+3. Faça commit e envie as alterações para a branch `main`.
+4. No GitHub, abra **Settings → Pages**.
+5. Em **Build and deployment → Source**, selecione **GitHub Actions**.
+6. Abra a aba **Actions** e verifique a execução de **Publicar frontend no GitHub Pages**.
+7. Quando a execução terminar com sucesso, o site aparecerá em `https://SEU-USUARIO.github.io/our-pink-world/`.
 
-Não selecione `Deploy from a branch` para tentar escolher `/frontend`: a publicação direta por branch aceita a raiz (`/`) ou a pasta `/docs`. O workflow já resolve a publicação da pasta `frontend/`.
+Não selecione `Deploy from a branch` para tentar escolher `/frontend`: o workflow já publica a pasta correta.
 
-## Frontend e backend: diferença importante
+## Conferir os sprites
 
-O frontend atual funciona sem servidor e usa `localStorage` para salvar a seleção de tela/fase no navegador e aparelho em que o jogo foi aberto. Esse salvamento não sincroniza entre celulares.
+Depois de publicar, a prévia dos quatro personagens ficará em:
 
-A pasta `backend/` está preparada para receber a API futuramente, mas ainda não contém servidor. O GitHub Pages não executa backend; quando implementarmos essa parte, hospedaremos a API separadamente e conectaremos o frontend a ela.
+`https://SEU-USUARIO.github.io/our-pink-world/personagens-preview.html`
 
-## Estado do jogo
+As folhas individuais medem 432 x 960 pixels e possuem grade de 3 colunas x 4 linhas; cada quadro mede 144 x 240 pixels. As linhas representam frente, perfil esquerdo, perfil direito e costas.
 
-As cinco fases ainda são opções provisórias na tela de seleção. A programação dos desafios e cutscenes será feita nas próximas etapas.
+O módulo `frontend/js/sprites.js` oferece `loadCharacterSprite()` e `drawCharacterFrame()` para carregar e desenhar os sprites em Canvas.
+
+## Salvamento e backend
+
+O salvamento atual usa `localStorage`. Ele guarda o progresso apenas no navegador e aparelho em que a pessoa está jogando; não sincroniza automaticamente entre celulares. A pasta `backend/` ainda não contém servidor. O GitHub Pages publica somente arquivos estáticos e não executa Python, Flask ou Node.js. Quando o jogo precisar de contas ou salvamento online, a API será hospedada separadamente e o frontend fará chamadas HTTP para ela.

@@ -1,3 +1,5 @@
+import { createPhase1 } from './phase1.js';
+
 (() => {
   'use strict';
 
@@ -5,6 +7,7 @@
   const screens = {
     home: document.getElementById('home-screen'),
     phases: document.getElementById('phase-screen'),
+    phase1: document.getElementById('phase1-screen'),
     credits: document.getElementById('credits-screen')
   };
 
@@ -22,6 +25,19 @@
   let dialogReturnFocus = null;
   let toastTimer = null;
 
+  const phase1 = createPhase1({
+    onBack: ({ completed } = {}) => {
+      if (completed) {
+        const subtitle = phaseButtons[0]?.querySelector('small');
+        if (subtitle) subtitle.textContent = 'Concluída! ♡';
+        showToast('Fase 1 concluída! Vocês são melhores amigos! ♡');
+      }
+      showScreen('phases');
+      saveGame(false);
+    },
+    onSave: () => saveGame(false)
+  });
+
   function readSave() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -38,21 +54,21 @@
   function saveGame(showMessage = true) {
     const saveData = {
       version: 1,
-      currentScreen: currentScreen === 'phases' ? 'phases' : 'home',
+      currentScreen: ['phases', 'phase1'].includes(currentScreen) ? currentScreen : 'home',
       selectedMenuIndex,
       selectedPhaseIndex,
+      phase1: phase1.getSaveData(),
       savedAt: new Date().toISOString()
     };
 
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-      if (showMessage) showToast('Jogo salvo neste aparelho! ♡');
+      if (showMessage) showToast('Joguinho salvo neste aparelho! ♡');
       return true;
     } catch (error) {
       console.error('Falha ao salvar:', error);
-      // Um salvamento automático nunca deve interromper a troca de tela.
       if (showMessage) {
-        showDialog('Ops, encontramos um problema!', 'Não consegui salvar neste navegador. Verifique se o armazenamento do site está permitido.');
+        showDialog('Ops, um probleminha!', 'Não consegui salvar neste navegador. Verifique se o armazenamento do site está permitido.');
       }
       return false;
     }
@@ -67,8 +83,16 @@
       ? Math.max(0, Math.min(phaseButtons.length - 1, data.selectedPhaseIndex)) : 0;
     updateMenuSelection();
     updatePhaseSelection();
-    // Ao reabrir, volta à tela em que a pessoa estava: menu ou escolha de fases.
     if (data.currentScreen === 'phases') showScreen('phases');
+    if (data.currentScreen === 'phase1') {
+      showScreen('phase1');
+      phase1.start();
+    }
+    const progress = phase1.getSaveData();
+    if (progress.completed) {
+      const subtitle = phaseButtons[0]?.querySelector('small');
+      if (subtitle) subtitle.textContent = 'Concluída! ♡';
+    }
   }
 
   function showToast(message) {
@@ -88,9 +112,7 @@
 
   function closeDialog() {
     dialogOverlay.hidden = true;
-    if (dialogReturnFocus && typeof dialogReturnFocus.focus === 'function') {
-      dialogReturnFocus.focus();
-    }
+    if (dialogReturnFocus && typeof dialogReturnFocus.focus === 'function') dialogReturnFocus.focus();
   }
 
   function showScreen(name) {
@@ -99,6 +121,7 @@
       element.hidden = !active;
       element.classList.toggle('is-active', active);
     });
+    if (name !== 'phase1') phase1.stop();
     currentScreen = name;
   }
 
@@ -120,7 +143,6 @@
 
   function startGame() {
     transitionCurtain.classList.remove('is-running');
-    // Força o navegador a reiniciar a animação quando o jogador abre o menu novamente.
     void transitionCurtain.offsetWidth;
     transitionCurtain.classList.add('is-running');
     window.setTimeout(() => {
@@ -130,19 +152,18 @@
     }, 480);
   }
 
+  function openPhaseOne() {
+    showScreen('phase1');
+    phase1.start();
+    saveGame(false);
+  }
+
   function handleMenuAction(action) {
     switch (action) {
-      case 'start':
-        startGame();
-        break;
-      case 'save':
-        saveGame(true);
-        break;
-      case 'credits':
-        showScreen('credits');
-        break;
-      default:
-        break;
+      case 'start': startGame(); break;
+      case 'save': saveGame(true); break;
+      case 'credits': showScreen('credits'); break;
+      default: break;
     }
   }
 
@@ -166,12 +187,16 @@
     button.addEventListener('click', () => {
       selectedPhaseIndex = index;
       updatePhaseSelection();
-      const phaseName = button.querySelector('.phase-name').textContent;
-      showDialog(
-        'Essa história está chegando! ♡',
-        `A fase ${index + 1} — ${phaseName} — ainda está sendo preparada. Ela aparecerá aqui assim que ficar pronta!`,
-        button
-      );
+      if (Number(button.dataset.phase) === 1) {
+        openPhaseOne();
+      } else {
+        const phaseName = button.querySelector('.phase-name').textContent;
+        showDialog(
+          'Essa história está chegando! ♡',
+          `A fase ${index + 1} — ${phaseName} — ainda está sendo preparada. A primeira aventura já está disponível!`,
+          button
+        );
+      }
       saveGame(false);
     });
   });

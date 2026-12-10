@@ -1,0 +1,14 @@
+OUR PINK WORLD — SPRITES
+
+malu-crianca.png: Fase 1
+arthur-crianca.png: Fase 1
+malu-adulta.png: Fases 2, 3, 4 e 5
+arthur-adulto.png: Fases 2, 3, 4 e 5
+
+Cada folha mede 432 x 960 pixels e contém 3 colunas x 4 linhas.
+Cada quadro mede 144 x 240 pixels.
+Linhas: frente, perfil esquerdo, perfil direito e costas.
+Colunas: três variações de cada direção.
+
+Veja frontend/personagens-preview.html para inspecionar os quadros.
+Consulte frontend/js/sprites.js para carregar e desenhar cada quadro.

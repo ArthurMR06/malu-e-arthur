@@ -1,16 +1,16 @@
 # Backend — Our Pink World
 
-Esta pasta fica reservada para o servidor do jogo. **O backend ainda não foi implementado** nesta versão.
+Esta pasta está reservada para o servidor do jogo. **O backend ainda não foi implementado** nesta versão.
 
-## O que ficará aqui futuramente
+## O que poderá ficar aqui
 
-Quando o jogo precisar guardar o progresso online e permitir recuperar o salvamento em outro aparelho, o backend poderá fornecer uma API para:
+Quando o jogo precisar de recursos online, o servidor poderá oferecer uma API para:
 
-- receber e validar o progresso do jogo;
-- gravar e recuperar o salvamento;
-- futuramente, identificar a jogadora/jogador, caso seja necessário ter contas.
+- receber, validar e armazenar o progresso;
+- recuperar o salvamento em outro aparelho;
+- futuramente, gerenciar perfis ou contas, caso isso seja realmente necessário.
 
-Uma possível organização quando começarmos essa etapa:
+Possível estrutura futura:
 
 ```text
 backend/
@@ -23,10 +23,10 @@ backend/
 └── tests/
 ```
 
-A tecnologia do servidor (por exemplo, Python com Flask) será definida antes de implementar a API.
+O salvamento da versão atual é feito no `localStorage` do navegador. O backend não participa da Fase 1 ainda.
 
-## Importante sobre publicação
+## Publicação
 
-O GitHub Pages publica apenas o frontend estático. Ele não executa Python, Flask, Node.js ou outro servidor. Quando o backend existir, ele deverá ser hospedado separadamente em um serviço que execute aplicações de servidor. O frontend fará requisições HTTP para a URL dessa API.
+O GitHub Pages publica apenas o frontend estático. Ele não executa Python, Flask, Node.js ou outro servidor. Quando a API for implementada, deverá ser hospedada separadamente em um serviço apropriado.
 
 Não coloque senhas, tokens ou arquivos `.env` com credenciais no repositório.

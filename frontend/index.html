@@ -8,7 +8,7 @@
   <title>Our Pink World</title>
   <link rel="icon" href="./assets/cenarios/coracao.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/style.css">
-  <script src="./js/main.js" defer></script>
+  <script type="module" src="./js/main.js"></script>
 </head>
 <body>
   <main id="game" class="game-shell" aria-label="Our Pink World">
@@ -82,8 +82,84 @@
         <div class="secondary-actions">
           <button class="soft-button" id="back-home" type="button">♡ Voltar ao menu</button>
         </div>
-        <p class="small-footnote">As fases estão sendo preparadas com carinho.</p>
+        <p class="small-footnote">A primeira aventura já está disponível para jogar! ♡</p>
       </div>
+    </section>
+
+    <!-- Fase 1: O garoto esquisito -->
+    <section id="phase1-screen" class="screen phase1-screen" aria-label="Fase 1: O garoto esquisito" hidden>
+      <div class="phase1-content">
+        <header class="phase1-header">
+          <div class="phase1-heading">
+            <p class="phase1-eyebrow">OUR PINK WORLD · FASE 01</p>
+            <h2>O garoto esquisito</h2>
+          </div>
+          <div class="phase1-header-actions">
+            <span id="phase1-counter" class="phase1-counter">0/6 PEÇAS</span>
+            <button id="phase1-save" class="phase1-small-button" type="button">♡ Salvar</button>
+            <button id="phase1-back" class="phase1-small-button" type="button">Voltar</button>
+          </div>
+        </header>
+
+        <div class="phase1-scene-frame">
+          <canvas id="phase1-canvas" width="960" height="540" aria-label="Casa de madeira com quatro cômodos. Use os controles para movimentar Malu."></canvas>
+        </div>
+        <p id="phase1-hint" class="phase1-hint">Explore a casa e descubra por onde Arthur está espiando.</p>
+
+        <div id="phase1-controls" class="phase1-controls" aria-label="Controles da fase">
+          <div class="phase1-pad" aria-label="Movimentação">
+            <span class="pad-empty"></span>
+            <button class="pad-button" type="button" data-dir="up" aria-label="Mover para cima">▲</button>
+            <span class="pad-empty"></span>
+            <button class="pad-button" type="button" data-dir="left" aria-label="Mover para esquerda">◀</button>
+            <button class="pad-button" type="button" data-dir="down" aria-label="Mover para baixo">▼</button>
+            <button class="pad-button" type="button" data-dir="right" aria-label="Mover para direita">▶</button>
+          </div>
+          <div class="phase1-action-buttons">
+            <button id="phase1-run" class="phase1-run-button" type="button">Correr</button>
+            <button id="phase1-interact" class="phase1-interact-button" type="button">♡ INTERAGIR</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="phase1-intro" class="phase1-overlay" role="dialog" aria-modal="true" aria-labelledby="phase1-intro-title">
+        <div class="phase1-overlay-card intro-card">
+          <span class="overlay-decoration">🌷　🎀　🌷</span>
+          <p class="phase1-eyebrow">UMA VISITINHA PELA CASA</p>
+          <h2 id="phase1-intro-title">Tem alguém te observando...</h2>
+          <p>Malu percebeu que Arthur está espiando de longe. Sempre que ela chega perto, ele sai correndo e deixa alguma coisinha para trás!</p>
+          <p class="intro-instructions"><strong>Objetivo:</strong> explore a casa, aproxime-se de Arthur e recolha os 6 pedacinhos que ele deixar pelo caminho. Depois, monte o quebra-cabeça.</p>
+          <button id="phase1-begin" class="phase1-primary-button" type="button">Começar a procurar ♡</button>
+        </div>
+      </div>
+
+      <div id="puzzle-overlay" class="phase1-overlay puzzle-overlay" hidden>
+        <div class="phase1-overlay-card puzzle-card">
+          <p class="phase1-eyebrow">VOCÊ ENCONTROU TODAS AS PEÇAS!</p>
+          <h2>O que será que Arthur estava escondendo?</h2>
+          <p>Toque em uma peça e depois no espaço onde ela se encaixa.</p>
+          <div id="puzzle-board" class="puzzle-board" aria-label="Espaços do quebra-cabeça"></div>
+          <p class="puzzle-tray-label">PEÇAS ENCONTRADAS</p>
+          <div id="puzzle-tray" class="puzzle-tray" aria-label="Peças disponíveis"></div>
+          <button id="puzzle-confirm" class="phase1-primary-button" type="button" hidden>Ver o que acontece ♡</button>
+        </div>
+      </div>
+
+      <div id="phase1-cutscene" class="phase1-overlay cutscene-overlay" hidden>
+        <div class="phase1-overlay-card cutscene-card">
+          <p id="cutscene-kicker" class="phase1-eyebrow">MALU</p>
+          <div id="cutscene-duo" class="cutscene-duo" hidden>
+            <div class="cutscene-character cutscene-malu" aria-label="Malu criança"></div>
+            <span class="cutscene-heart">♥</span>
+            <div class="cutscene-character cutscene-arthur" aria-label="Arthur criança"></div>
+          </div>
+          <div class="cutscene-speech-mark">“</div>
+          <p id="cutscene-text" class="cutscene-text"></p>
+          <button id="cutscene-advance" class="phase1-primary-button" type="button">Continuar</button>
+        </div>
+      </div>
+
+      <div id="phase1-toast" class="phase1-toast" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Créditos -->

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8d9e6">
+  <title>Prévia dos personagens — Our Pink World</title>
+  <style>
+    :root { color-scheme: light; --pink:#a83f70; --soft:#fff4f8; --line:#e9b8cb; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:22px; font-family:system-ui,sans-serif; color:#533044; background:#fff8fb; }
+    main { width:min(1100px,100%); margin:auto; }
+    h1 { margin:0 0 6px; color:#a83f70; }
+    .intro { margin:0 0 22px; color:#805c70; }
+    .character { margin:18px 0; padding:16px; background:white; border:2px solid var(--line); border-radius:16px; }
+    h2 { margin:0 0 12px; font-size:1.15rem; }
+    .directions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .direction { min-width:0; padding:10px 6px; border-radius:12px; background:var(--soft); text-align:center; }
+    .direction h3 { margin:0 0 6px; font-size:.85rem; }
+    .frames { display:flex; justify-content:center; gap:3px; flex-wrap:wrap; }
+    canvas { width: min(24vw,72px); height:auto; image-rendering:pixelated; background-color:#f4e8ee; background-image:linear-gradient(45deg,#eadde3 25%,transparent 25%),linear-gradient(-45deg,#eadde3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eadde3 75%),linear-gradient(-45deg,transparent 75%,#eadde3 75%); background-size:12px 12px; background-position:0 0,0 6px,6px -6px,-6px 0; border-radius:5px; }
+    .note { padding:13px; margin-top:18px; background:#fff0f6; border-radius:12px; font-size:.9rem; line-height:1.5; }
+    a { color:#9e3566; }
+    @media(max-width:620px) { body{padding:14px} .directions{grid-template-columns:repeat(2,minmax(0,1fr))} canvas{width:min(25vw,82px)} }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Our Pink World ♡</h1>
+  <p class="intro">Pré-visualização dos sprites de Arthur e Malu. O fundo quadriculado indica transparência.</p>
+  <div id="gallery" aria-live="polite">Carregando personagens...</div>
+  <p class="note"><strong>Como ler:</strong> cada personagem tem quatro direções (frente, esquerda, direita e costas), com três variações por direção. Estas variações são poses estáticas próximas, não ciclos completos de caminhada. <a href="./index.html">Voltar ao jogo</a>.</p>
+</main>
+<script type="module">
+  import { CHARACTER_SPRITES, SPRITE_SIZE } from './js/sprites.js';
+
+  const gallery = document.getElementById('gallery');
+  const directions = ['Frente', 'Perfil esquerdo', 'Perfil direito', 'Costas'];
+  const characters = [
+    ['maluCrianca', 'Malu criança — Fase 1'],
+    ['arthurCrianca', 'Arthur criança — Fase 1'],
+    ['maluAdulta', 'Malu adulta — Fases 2 a 5'],
+    ['arthurAdulto', 'Arthur adulto — Fases 2 a 5']
+  ];
+
+  for (const [key, title] of characters) {
+    const section = document.createElement('section');
+    section.className = 'character';
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    section.append(heading);
+    const directionGrid = document.createElement('div');
+    directionGrid.className = 'directions';
+
+    const image = new Image();
+    image.src = CHARACTER_SPRITES[key];
+    try {
+      await image.decode();
+      for (let row = 0; row < 4; row++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'direction';
+        const label = document.createElement('h3');
+        label.textContent = directions[row];
+        const frames = document.createElement('div');
+        frames.className = 'frames';
+        for (let col = 0; col < 3; col++) {
+          const canvas = document.createElement('canvas');
+          canvas.width = SPRITE_SIZE.width;
+          canvas.height = SPRITE_SIZE.height;
+          const context = canvas.getContext('2d');
+          context.imageSmoothingEnabled = false;
+          context.drawImage(image, col * SPRITE_SIZE.width, row * SPRITE_SIZE.height,
+            SPRITE_SIZE.width, SPRITE_SIZE.height, 0, 0,
+            SPRITE_SIZE.width, SPRITE_SIZE.height);
+          canvas.setAttribute('aria-label', `${title}, ${directions[row]}, variação ${col + 1}`);
+          frames.append(canvas);
+        }
+        wrapper.append(label, frames);
+        directionGrid.append(wrapper);
+      }
+      section.append(directionGrid);
+      gallery.append(section);
+    } catch (error) {
+      section.textContent = `Erro ao carregar ${title}: ${error.message}`;
+      gallery.append(section);
+    }
+  }
+</script>
+</body>
+</html>
