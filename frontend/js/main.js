@@ -46,13 +46,13 @@
 
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-      if (showMessage) showToast('Joguinho salvo neste aparelho! ♡');
+      if (showMessage) showToast('Jogo salvo neste aparelho! ♡');
       return true;
     } catch (error) {
       console.error('Falha ao salvar:', error);
       // Um salvamento automático nunca deve interromper a troca de tela.
       if (showMessage) {
-        showDialog('Ops, um probleminha!', 'Não consegui salvar neste navegador. Verifique se o armazenamento do site está permitido.');
+        showDialog('Ops, encontramos um problema!', 'Não consegui salvar neste navegador. Verifique se o armazenamento do site está permitido.');
       }
       return false;
     }
