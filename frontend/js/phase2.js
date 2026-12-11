@@ -486,7 +486,7 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
     if (duoImage) {
       const bob = Math.sin(elapsed * 2.2) * 1.5;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(duoImage, 285, 222 + bob, 390, 294);
+      ctx.drawImage(duoImage, 285, 222 + bob, 156, 118);
     } else {
       // Estado de reserva enquanto o sprite termina de carregar.
       labelText('MALU ♡ ARTHUR', 480, 365, '#8d4d70', 16);
