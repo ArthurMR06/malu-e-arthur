@@ -1,8 +1,8 @@
-import { loadCharacterSprite } from './sprites.js';
 
 const WIDTH = 960;
 const HEIGHT = 540;
-const SAVE_KEY = 'ourPinkWorld.phase2.v1';
+const SAVE_KEY = 'ourPinkWorld.phase2.v2';
+const DUO_SPRITE_URL = new URL('../assets/personagens/duo-criancas-sentados.png', import.meta.url).href;
 const $ = (id) => document.getElementById(id);
 
 const QUIZ = [
@@ -33,10 +33,10 @@ const QUIZ = [
 ];
 
 const NO_REACTIONS = [
-  'Arthur: Poxa... vou perguntar de novo então. 🥺',
-  'Arthur: Ainda tenho esperança! 💗',
-  'Arthur: Tá difícil, hein? Estou ficando nervoso! 😳',
-  'Arthur: Quatro vezes... agora só falta o sim? 💚'
+  'Arthur: Ah... tudo bem. 🥺',
+  'Arthur: Eu já imaginava... 💗',
+  'Arthur: Só queria ter coragem de te perguntar uma coisa.',
+  'Arthur respira fundo e cria coragem...'
 ];
 
 export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete = () => {} } = {}) {
@@ -53,8 +53,7 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   const progress = $('phase2-progress-fill');
   const toast = $('phase2-toast');
 
-  let maluImage = null;
-  let arthurImage = null;
+  let duoImage = null;
   let rafId = 0;
   let running = false;
   let previousTime = 0;
@@ -66,12 +65,13 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   function readState() {
     try {
       const value = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (!value || value.version !== 1) return freshState();
+      if (!value || value.version !== 2) return freshState();
       return {
-        version: 1,
+        version: 2,
         started: Boolean(value.started),
         question: Math.max(0, Math.min(4, Number(value.question) || 0)),
         noClicks: Math.max(0, Math.min(4, Number(value.noClicks) || 0)),
+        finalStep: value.finalStep === 'bestfriend' ? 'bestfriend' : 'proposal',
         completed: Boolean(value.completed)
       };
     } catch (error) {
@@ -81,7 +81,7 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function freshState() {
-    return { version: 1, started: false, question: 0, noClicks: 0, completed: false };
+    return { version: 2, started: false, question: 0, noClicks: 0, finalStep: 'proposal', completed: false };
   }
 
   function getSaveData() {
@@ -140,7 +140,8 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   function updateCounter() {
     const current = state.question < 4 ? state.question + 1 : 5;
     counter.textContent = state.completed ? 'CONCLUÍDA ♡' : `PERGUNTA ${current}/5`;
-    progress.style.width = `${state.completed ? 100 : state.question / 5 * 100}%`;
+    const percent = state.completed || state.finalStep === 'bestfriend' ? 100 : state.question / 5 * 100;
+    progress.style.width = `${percent}%`;
   }
 
   function begin() {
@@ -171,22 +172,31 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
       return;
     }
 
+    if (state.finalStep === 'bestfriend') {
+      kicker.textContent = 'ARTHUR FEZ MAIS UMA PERGUNTA · FINAL';
+      title.textContent = 'Mas você pode ser minha melhor amiga, né?';
+      const yesFriendButton = makeAnswerButton('Sim! 💚');
+      yesFriendButton.classList.add('phase2-yes-answer', 'is-unlocked');
+      yesFriendButton.addEventListener('click', acceptBestFriendship);
+      answers.append(yesFriendButton);
+      feedback.textContent = 'Malu, agora é sua vez de responder. ♡';
+      return;
+    }
+
     kicker.textContent = 'ARTHUR ESTÁ CRIANDO CORAGEM · PERGUNTA 5/5';
     title.textContent = 'Quer namorar comigo?';
     const noButton = makeAnswerButton('Não');
     const yesButton = makeAnswerButton('Sim! 💚');
     noButton.classList.add('phase2-no-answer');
     yesButton.classList.add('phase2-yes-answer');
-    noButton.disabled = state.noClicks >= 4;
-    yesButton.disabled = state.noClicks < 4;
+    // As duas respostas permanecem disponíveis: o jogo conta quatro "Não";
+    // escolher "Sim" nesta parte mostra a lembrança correta e não avança a fase.
     noButton.addEventListener('click', () => answerNo(noButton, yesButton));
-    yesButton.addEventListener('click', acceptProposal);
+    yesButton.addEventListener('click', answerYesTooSoon);
     answers.append(noButton, yesButton);
     feedback.textContent = state.noClicks === 0
       ? 'Escolha uma resposta... Arthur está muito nervoso!'
-      : state.noClicks >= 4
-        ? 'Arthur já ouviu quatro nãos. Agora o SIM está liberado! 💚'
-        : `Arthur já ouviu ${state.noClicks} ${state.noClicks === 1 ? 'não' : 'nãos'}...`;
+      : `Arthur já ouviu ${state.noClicks} ${state.noClicks === 1 ? 'não' : 'nãos'}...`;
   }
 
   function makeAnswerButton(text) {
@@ -219,21 +229,35 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function answerNo(noButton, yesButton) {
-    if (state.noClicks >= 4) return;
+    if (state.finalStep !== 'proposal' || state.noClicks >= 4) return;
     state.noClicks += 1;
     save();
-    feedback.textContent = NO_REACTIONS[state.noClicks - 1];
-    noButton.disabled = state.noClicks >= 4;
-    yesButton.disabled = state.noClicks < 4;
+
     if (state.noClicks >= 4) {
-      noButton.textContent = 'Não (já foram quatro!)';
-      yesButton.classList.add('is-unlocked');
+      noButton.disabled = true;
+      yesButton.disabled = true;
+      feedback.textContent = 'Arthur respira fundo...';
+      state.finalStep = 'bestfriend';
+      save();
+      updateCounter();
+      clearTimeout(feedbackTimer);
+      feedbackTimer = window.setTimeout(renderQuestion, 750);
+      return;
     }
+
+    feedback.textContent = NO_REACTIONS[state.noClicks - 1];
     updateCounter();
   }
 
-  function acceptProposal() {
-    if (state.noClicks < 4) return;
+  function answerYesTooSoon() {
+    feedback.textContent = 'Não foi assim que aconteceu, não é a hora ainda';
+    quizCard.classList.remove('phase2-gentle-shake');
+    void quizCard.offsetWidth;
+    quizCard.classList.add('phase2-gentle-shake');
+  }
+
+  function acceptBestFriendship() {
+    if (state.finalStep !== 'bestfriend') return;
     state.completed = true;
     save();
     quizCard.hidden = true;
@@ -448,57 +472,34 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
     });
   }
 
-  function drawSeatedCharacter(image, cx, baseline, kind) {
-    if (!image) return;
-    const isMalu = kind === 'malu';
-    const shirt = isMalu ? '#29222e' : '#302c3a';
-    const pants = isMalu ? '#292b37' : '#3a3345';
-    const skin = isMalu ? '#98583f' : '#bd8060';
-    const hairOrAccessory = isMalu ? '#d72e85' : '#1d1a22';
-    // almofada individual
-    rect(cx - 41, baseline + 9, 82, 13, '#a95e83');
-    rect(cx - 37, baseline + 4, 74, 12, '#f3bfd4');
-    rect(cx - 30, baseline + 7, 60, 4, '#fff0f5');
-    // pernas cruzadas, torso e braços em blocos pixelados
-    rect(cx - 30, baseline - 12, 25, 12, pants);
-    rect(cx + 5, baseline - 12, 25, 12, pants);
-    rect(cx - 37, baseline - 4, 30, 10, pants);
-    rect(cx + 7, baseline - 4, 30, 10, pants);
-    rect(cx - 40, baseline + 2, 14, 5, '#fff1f5');
-    rect(cx + 24, baseline + 2, 14, 5, '#fff1f5');
-    rect(cx - 21, baseline - 48, 42, 39, shirt);
-    rect(cx - 25, baseline - 44, 7, 30, skin);
-    rect(cx + 18, baseline - 44, 7, 30, skin);
-    rect(cx - 25, baseline - 17, 10, 6, skin);
-    rect(cx + 15, baseline - 17, 10, 6, skin);
-    // rosto e cabelo recortados da folha original do personagem adulto (frente, quadro central)
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(image, 144, 0, 144, 126, cx - 36, baseline - 111, 72, 63);
-    // detalhes da pose sentada e pequenos gestos
-    if (isMalu) {
-      rect(cx - 12, baseline - 43, 24, 4, '#d68aab');
-    } else {
-      rect(cx - 10, baseline - 42, 20, 4, '#777080');
-    }
-  }
-
   function drawCouple() {
-    // Tapete central onde os dois conversam sentados no chão.
-    rect(332, 371, 296, 114, '#ad648d');
-    rect(340, 378, 280, 100, '#f4c1d7');
-    rect(352, 387, 256, 82, '#f8dce8');
-    for (let i = 0; i < 9; i += 1) {
-      rect(354 + i * 29, 382, 12, 3, '#fff1f6');
-      rect(354 + i * 29, 472, 12, 3, '#fff1f6');
+    // Tapete central: o casal usa um sprite único, feito especialmente
+    // para mostrar Malu e Arthur crianças sentados lado a lado.
+    rect(265, 445, 430, 76, '#a95e83');
+    rect(273, 451, 414, 61, '#f4c1d7');
+    rect(286, 458, 388, 47, '#f8dce8');
+    for (let i = 0; i < 12; i += 1) {
+      rect(290 + i * 32, 455, 13, 3, '#fff1f6');
+      rect(290 + i * 32, 505, 13, 3, '#fff1f6');
     }
-    drawSeatedCharacter(maluImage, 428, 453, 'malu');
-    drawSeatedCharacter(arthurImage, 532, 453, 'arthur');
-    // bolhas discretas de conversa
-    const bob = Math.sin(elapsed * 2.8) * 3;
-    rect(382, 330 + bob, 43, 22, '#fff7fb'); rect(378, 335 + bob, 5, 7, '#fff7fb');
-    labelText('♪', 403, 347 + bob, '#ce6a96', 17);
-    rect(545, 326 - bob, 43, 22, '#fff7fb'); rect(588, 340 - bob, 5, 7, '#fff7fb');
-    labelText('♡', 566, 343 - bob, '#d96f9d', 17);
+
+    if (duoImage) {
+      const bob = Math.sin(elapsed * 2.2) * 1.5;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(duoImage, 285, 222 + bob, 390, 294);
+    } else {
+      // Estado de reserva enquanto o sprite termina de carregar.
+      labelText('MALU ♡ ARTHUR', 480, 365, '#8d4d70', 16);
+    }
+
+    // Pequenas bolhas de conversa ficam acima das cabeças, sem cobrir o sprite.
+    const bob = Math.sin(elapsed * 2.8) * 2;
+    rect(387, 245 + bob, 43, 22, '#fff7fb');
+    rect(383, 250 + bob, 5, 7, '#fff7fb');
+    labelText('♪', 408, 262 + bob, '#ce6a96', 17);
+    rect(540, 241 - bob, 43, 22, '#fff7fb');
+    rect(583, 255 - bob, 5, 7, '#fff7fb');
+    labelText('♡', 561, 258 - bob, '#d96f9d', 17);
   }
 
   function drawConfetti() {
@@ -530,9 +531,10 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   $('phase2-back-victory').addEventListener('click', goBack);
   $('phase2-replay').addEventListener('click', replay);
 
-  Promise.all([loadCharacterSprite('maluAdulta'), loadCharacterSprite('arthurAdulto')])
-    .then(([malu, arthur]) => { maluImage = malu; arthurImage = arthur; drawParty(); })
-    .catch((error) => { console.error('Erro ao carregar sprites da Fase 2:', error); });
+  const duoSprite = new Image();
+  duoSprite.onload = () => { duoImage = duoSprite; drawParty(); };
+  duoSprite.onerror = () => console.error('Não foi possível carregar o sprite de Malu e Arthur sentados:', DUO_SPRITE_URL);
+  duoSprite.src = DUO_SPRITE_URL;
 
   drawParty();
 

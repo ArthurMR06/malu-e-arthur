@@ -721,6 +721,13 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
 .phase-option.is-completed { border-color: #8fb68b; background: #f0faed; box-shadow: 4px 5px 0 #b5d5ae; }
 .phase-option.is-completed .phase-number { background: #9bc695; border-color: #78a873; }
 .phase-option.is-completed .phase-heart { color: #57905d; }
+.phase2-gentle-shake { animation: phase2-soft-wiggle .28s steps(2, end); }
+@keyframes phase2-soft-wiggle {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-3px); }
+  70% { transform: translateX(3px); }
+}
+
 @keyframes answer-shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }

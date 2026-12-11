@@ -140,3 +140,13 @@ O módulo `frontend/js/sprites.js` oferece `loadCharacterSprite()` e `drawCharac
 ## Backend futuro
 
 A pasta `backend/` ainda não contém um servidor. O GitHub Pages publica arquivos estáticos e não executa Python, Flask ou Node.js. Quando o jogo precisar de contas ou salvamento online entre aparelhos, a API será hospedada separadamente e o frontend fará chamadas HTTP para ela.
+
+
+## Atualização da Fase 2 — resposta final e sprite do casal
+
+- As opções **Não** e **Sim!** da pergunta `Quer namorar comigo?` ficam disponíveis ao mesmo tempo.
+- Escolher **Sim!** exibe `Não foi assim que aconteceu, não é a hora ainda` e mantém a pergunta na tela.
+- Escolher **Não** quatro vezes leva à pergunta `Mas você pode ser minha melhor amiga, né?`; a opção `Sim!` conclui a fase.
+- A vitória oferece `Jogar a fase 2 novamente`, reiniciando a fase.
+- O casal sentado utiliza `frontend/assets/personagens/duo-criancas-sentados.png`, sprite transparente de Malu e Arthur crianças.
+- O progresso da Fase 2 passou para a chave local `ourPinkWorld.phase2.v2`; isso reinicia apenas o progresso antigo da Fase 2 para evitar conflito com a nova sequência.
