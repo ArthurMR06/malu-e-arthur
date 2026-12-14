@@ -32,3 +32,27 @@ A Fase 3 agora possui uma abertura simultânea em tela dividida, com Malu e Arth
 - Na tela final, **Voltar à fase 3** reinicia a fase desde a abertura.
 
 O progresso da Fase 3 é salvo localmente no navegador/aparelho. Não há sincronização entre dispositivos nem backend ativo nesta versão.
+
+
+## Fase 4 — O encontro no circo
+
+A quarta fase acontece em um parque de diversões noturno em tons de rosa e roxo. O show do palhaço fica no centro e cinco barracas oferecem minigames. Para receber a pelúcia especial de palhaço, a jogadora precisa vencer **dois jogos em barracas diferentes**.
+
+### Minigames
+
+- **Jogo da memória:** dez cartas, formando cinco pares: palhaço, malabarista, elefante, leão e bola colorida.
+- **Boca do palhaço:** dez tentativas para acertar três bolinhas; o marcador percorre a barra e a zona verde indica o momento correto.
+- **Termo:** palavra de cinco letras, seis tentativas. Verde indica letra na posição correta; amarelo indica letra presente em outra posição; cinza indica letra ausente. Letras repetidas são avaliadas individualmente e acentos são normalizados. A palavra temática desta fase é `PALCO`.
+- **Jogo da velha:** a jogadora usa X e enfrenta o palhaço, que usa O.
+- **Jogo da força:** o marcador percorre uma barra; acertar o centro verde concede 999+ pontos e ativa a animação do sino.
+
+Cada barraca pode contar apenas uma vitória para o requisito do prêmio. É possível tentar novamente, mas a vitória adicional na mesma barraca não aumenta o contador de jogos diferentes.
+
+### Assets da Fase 4
+
+- `frontend/assets/cenarios/circo-noite.png`: cenário principal do circo, incluindo o palco central e as barracas.
+- `frontend/assets/minigames/`: cartas ilustradas do jogo da memória, alvo da boca do palhaço, arte da máquina de força e imagem da pelúcia.
+- `frontend/assets/personagens/malu-adulta.png` e `arthur-adulto.png`: personagens adultos exibidos no cenário.
+
+O Termo desta fase é uma versão temática com a palavra fixa `PALCO`, usando seis tentativas e as mesmas cores de indicação descritas acima.
+

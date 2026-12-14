@@ -1,6 +1,7 @@
 import { createPhase1 } from './phase1.js';
 import { createPhase2 } from './phase2.js';
 import { createPhase3 } from './phase3.js';
+import { createPhase4 } from './phase4.js';
 
 (() => {
   'use strict';
@@ -12,6 +13,7 @@ import { createPhase3 } from './phase3.js';
     phase1: document.getElementById('phase1-screen'),
     phase2: document.getElementById('phase2-screen'),
     phase3: document.getElementById('phase3-screen'),
+    phase4: document.getElementById('phase4-screen'),
     credits: document.getElementById('credits-screen')
   };
 
@@ -69,6 +71,20 @@ import { createPhase3 } from './phase3.js';
     }
   });
 
+  const phase4 = createPhase4({
+    onBack: ({ completed } = {}) => {
+      if (completed) markPhaseCompleted(4);
+      showScreen('phases');
+      saveGame(false);
+    },
+    onSave: () => saveGame(false),
+    onComplete: () => {
+      markPhaseCompleted(4);
+      saveGame(false);
+      showToast('Fase 4 concluída! Vocês ganharam a pelúcia do palhaço! 🎪');
+    }
+  });
+
   function readSave() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -85,12 +101,13 @@ import { createPhase3 } from './phase3.js';
   function saveGame(showMessage = true) {
     const saveData = {
       version: 1,
-      currentScreen: ['phases', 'phase1', 'phase2', 'phase3'].includes(currentScreen) ? currentScreen : 'home',
+      currentScreen: ['phases', 'phase1', 'phase2', 'phase3', 'phase4'].includes(currentScreen) ? currentScreen : 'home',
       selectedMenuIndex,
       selectedPhaseIndex,
       phase1: phase1.getSaveData(),
       phase2: phase2.getSaveData(),
       phase3: phase3.getSaveData(),
+      phase4: phase4.getSaveData(),
       savedAt: new Date().toISOString()
     };
 
@@ -129,6 +146,10 @@ import { createPhase3 } from './phase3.js';
       showScreen('phase3');
       phase3.start();
     }
+    if (data.currentScreen === 'phase4') {
+      showScreen('phase4');
+      phase4.start();
+    }
     refreshPhaseCards();
   }
 
@@ -143,6 +164,7 @@ import { createPhase3 } from './phase3.js';
     if (phase1.isCompleted()) markPhaseCompleted(1);
     if (phase2.isCompleted()) markPhaseCompleted(2);
     if (phase3.isCompleted()) markPhaseCompleted(3);
+    if (phase4.isCompleted()) markPhaseCompleted(4);
   }
 
   function showToast(message) {
@@ -174,6 +196,7 @@ import { createPhase3 } from './phase3.js';
     if (name !== 'phase1') phase1.stop();
     if (name !== 'phase2') phase2.stop();
     if (name !== 'phase3') phase3.stop();
+    if (name !== 'phase4') phase4.stop();
     currentScreen = name;
   }
 
@@ -226,6 +249,13 @@ import { createPhase3 } from './phase3.js';
     saveGame(false);
   }
 
+  function openPhaseFour() {
+    if (phase4.isCompleted()) phase4.reset();
+    showScreen('phase4');
+    phase4.start();
+    saveGame(false);
+  }
+
   function handleMenuAction(action) {
     switch (action) {
       case 'start': startGame(); break;
@@ -261,6 +291,8 @@ import { createPhase3 } from './phase3.js';
         openPhaseTwo();
       } else if (Number(button.dataset.phase) === 3) {
         openPhaseThree();
+      } else if (Number(button.dataset.phase) === 4) {
+        openPhaseFour();
       } else {
         const phaseName = button.querySelector('.phase-name').textContent;
         showDialog(

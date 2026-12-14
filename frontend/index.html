@@ -82,7 +82,7 @@
         <div class="secondary-actions">
           <button class="soft-button" id="back-home" type="button">♡ Voltar ao menu</button>
         </div>
-        <p class="small-footnote">As três primeiras aventuras já estão disponíveis para jogar! ♡</p>
+        <p class="small-footnote">As quatro primeiras aventuras já estão disponíveis para jogar! ♡</p>
       </div>
     </section>
 
@@ -281,6 +281,84 @@
           </div>
         </section>
       </div>
+    </section>
+
+    <!-- Fase 4 — Circo e barracas de jogos -->
+    <section id="phase4-screen" class="screen phase4-screen" aria-label="Fase 4: O encontro no circo" hidden>
+      <div class="phase4-content">
+        <header class="phase4-header">
+          <div class="phase1-heading">
+            <p class="phase4-eyebrow">OUR PINK WORLD · FASE 04</p>
+            <h2>Uma noite no circo 🎪</h2>
+          </div>
+          <div class="phase1-header-actions">
+            <span id="phase4-counter" class="phase4-counter">0/2 JOGOS VENCIDOS</span>
+            <button id="phase4-save" class="phase1-small-button phase4-header-button" type="button">♡ Salvar</button>
+            <button id="phase4-back" class="phase1-small-button phase4-header-button" type="button">← Voltar às fases</button>
+          </div>
+        </header>
+        <p id="phase4-objective" class="phase4-objective">Ganhe pelo menos 2 jogos em barracas diferentes para conquistar a pelúcia de palhaço. (0/2)</p>
+        <div class="phase4-stage-frame">
+          <canvas id="phase4-canvas" width="960" height="540" aria-label="Circo noturno em tons de rosa, com show de palhaço no centro e cinco barracas de jogos. Clique em uma barraca para jogar."></canvas>
+        </div>
+        <nav class="phase4-stall-list" aria-label="Escolher barraca">
+          <button type="button" data-phase4-game="memoria"><span>🃏</span> Memória <small>Jogar</small></button>
+          <button type="button" data-phase4-game="boca"><span>🤡</span> Boca do palhaço <small>Jogar</small></button>
+          <button type="button" data-phase4-game="termo"><span>🔤</span> Termo <small>Jogar</small></button>
+          <button type="button" data-phase4-game="velha"><span>⭕</span> Jogo da velha <small>Jogar</small></button>
+          <button type="button" data-phase4-game="forca"><span>🔨</span> Jogo da força <small>Jogar</small></button>
+          <button id="phase4-prize-open" class="phase4-prize-open" type="button" hidden><span>🎁</span> Prêmio especial <small>Desbloqueado!</small></button>
+        </nav>
+        <p class="phase4-stage-hint">Toque em uma barraca no cenário ou escolha um jogo na lista. Você precisa vencer dois jogos diferentes. ♡</p>
+      </div>
+
+      <div id="phase4-intro" class="phase4-overlay" role="dialog" aria-modal="true" aria-labelledby="phase4-intro-title">
+        <div class="phase4-dialog-card">
+          <span class="phase4-dialog-decoration">🎪　🎈　⭐</span>
+          <p class="phase4-eyebrow">BEM-VINDOS AO CIRCO!</p>
+          <h2 id="phase4-intro-title">Uma noite de diversão</h2>
+          <p>Malu e Arthur chegaram ao circo! No centro, um palhaço apresenta seu show enquanto várias barracas oferecem desafios. Vença pelo menos dois jogos diferentes para ganhar uma pelúcia especial de palhaço.</p>
+          <button id="phase4-begin" class="phase4-action-button" type="button">Entrar no circo ♡</button>
+        </div>
+      </div>
+
+      <div id="phase4-game-modal" class="phase4-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="phase4-game-title">
+        <div class="phase4-dialog-card phase4-game-card">
+          <button id="phase4-game-close" class="phase4-modal-close" type="button" aria-label="Fechar jogo">×</button>
+          <p class="phase4-eyebrow">DESAFIO DA BARRACA</p>
+          <h2 id="phase4-game-title">Jogo</h2>
+          <p id="phase4-game-description" class="phase4-game-description"></p>
+          <div id="phase4-game-content" class="phase4-game-content"></div>
+        </div>
+      </div>
+
+      <div id="phase4-prize" class="phase4-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="phase4-prize-title">
+        <div class="phase4-dialog-card phase4-prize-card">
+          <p class="phase4-eyebrow">PRÊMIO ESPECIAL DESBLOQUEADO</p>
+          <h2 id="phase4-prize-title">Você conseguiu! ♡</h2>
+          <img src="./assets/minigames/palhaco-premio.png" alt="Pelúcia de palhaço" class="phase4-prize-image">
+          <p id="phase4-prize-status">Você venceu dois jogos em barracas diferentes. O palhaço preparou um presente especial para você!</p>
+          <div class="phase4-dialog-actions">
+            <button id="phase4-prize-close" class="phase4-secondary-button" type="button">Continuar no circo</button>
+            <button id="phase4-prize-claim" class="phase4-action-button" type="button">Receber a pelúcia ♡</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="phase4-victory" class="phase4-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="phase4-victory-title">
+        <div class="phase4-dialog-card phase4-victory-card">
+          <span class="phase4-dialog-decoration">🎈　🤡　🎈</span>
+          <p class="phase4-eyebrow">OUR PINK WORLD · FASE 04</p>
+          <h2 id="phase4-victory-title">A pelúcia é sua! ♡</h2>
+          <img src="./assets/minigames/palhaco-premio.png" alt="Pelúcia especial de palhaço" class="phase4-victory-image">
+          <p>Malu e Arthur ganharam uma lembrança especial dessa noite no circo.</p>
+          <div class="phase4-dialog-actions">
+            <button id="phase4-back-victory" class="phase4-secondary-button" type="button">← Voltar às fases</button>
+            <button id="phase4-replay" class="phase4-action-button" type="button">↶ Voltar à fase 4</button>
+          </div>
+        </div>
+      </div>
+      <div id="phase4-toast" class="phase4-toast" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Créditos -->
