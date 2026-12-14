@@ -758,3 +758,121 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   .phase2-progress { margin-bottom: 7px; }
   .phase2-answer { min-height: 34px; padding: 5px 8px; font-size: 11px; }
 }
+
+
+/* Fase 3 — cutscene silenciosa e noturna */
+.phase3-screen {
+  z-index: 12;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow-y: auto;
+  padding: max(9px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #101525 0%, #171d31 55%, #22263a 100%);
+}
+.phase3-content {
+  position: relative;
+  width: min(100%, 1120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  margin: auto;
+}
+.phase3-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 2px;
+}
+.phase3-header h2 {
+  margin: 3px 0 0;
+  color: #e4dce9;
+  font-family: var(--pixel);
+  font-size: clamp(11px, 2vw, 17px);
+  line-height: 1.6;
+}
+.phase3-eyebrow {
+  margin: 0;
+  color: #9ba4ba;
+  font-family: var(--pixel);
+  font-size: clamp(6px, 1vw, 8px);
+  letter-spacing: .04em;
+}
+.phase3-back-button {
+  border-color: #626b83;
+  background: #252c40;
+  color: #e1deea;
+  box-shadow: 2px 2px #080d18;
+}
+.phase3-stage-frame {
+  width: min(100%, calc(70svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: 70svh;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid #59647c;
+  outline: 2px solid #242d41;
+  background: #03040a;
+  box-shadow: 0 8px 28px rgba(0,0,0,.42);
+}
+.phase3-stage-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.phase3-complete {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 10px 12px;
+  border: 1px solid #4f5a72;
+  background: #101522;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,.26);
+}
+.phase3-complete > p {
+  margin: 0 0 6px;
+  color: #d9bbd4;
+  font-size: 22px;
+}
+.phase3-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.phase3-complete-actions .soft-button {
+  border-color: #657089;
+  background: #252c40;
+  color: #e1deea;
+  box-shadow: 3px 3px #080d18;
+}
+.phase3-replay-button {
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 2px solid #9e7896;
+  background: #55405c;
+  color: #fff4fb;
+  box-shadow: 3px 3px #171120;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.phase3-replay-button:active { transform: translate(2px,2px); box-shadow: 1px 1px #171120; }
+@media (max-width: 650px) {
+  .phase3-screen { padding-left: 7px; padding-right: 7px; }
+  .phase3-content { gap: 8px; }
+  .phase3-header { align-items: flex-start; }
+  .phase3-stage-frame { width: 100%; max-height: 58svh; border-width: 2px; }
+  .phase3-complete-actions { flex-direction: column; align-items: center; }
+  .phase3-complete-actions button { width: min(100%, 280px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .phase3-screen { padding-top: 3px; padding-bottom: 3px; }
+  .phase3-content { gap: 5px; }
+  .phase3-stage-frame { width: min(100%, calc(62svh * 16 / 9)); max-height: 62svh; }
+}

@@ -150,3 +150,18 @@ A pasta `backend/` ainda não contém um servidor. O GitHub Pages publica arquiv
 - A vitória oferece `Jogar a fase 2 novamente`, reiniciando a fase.
 - O casal sentado utiliza `frontend/assets/personagens/duo-criancas-sentados.png`, sprite transparente de Malu e Arthur crianças.
 - O progresso da Fase 2 passou para a chave local `ourPinkWorld.phase2.v2`; isso reinicia apenas o progresso antigo da Fase 2 para evitar conflito com a nova sequência.
+
+
+## Fase 3 — Dias difíceis
+
+A terceira fase é uma cutscene silenciosa, sem diálogos ou narração. Ela apresenta:
+
+1. Malu adulta discutindo ao mesmo tempo que Arthur adulto, cada um com uma silhueta de sombra (masculina e feminina).
+2. Os dois caminhando até um banco de praça durante uma noite chuvosa.
+3. Malu deitada no colo de Arthur enquanto os dois choram em silêncio.
+4. O beijo dos dois.
+5. A imagem escurecendo gradualmente até preto.
+
+Os recursos visuais exclusivos da fase ficam em `frontend/assets/personagens/fase3-*`. A cutscene é controlada por `frontend/js/phase3.js` e integrada pelo menu em `frontend/js/main.js`. O botão `Voltar às fases` permanece disponível; ao concluir a cena, `Voltar à fase 3` permite reproduzi-la desde o começo.
+
+Para testar localmente, execute `python -m http.server 8000` dentro de `frontend/` e abra `http://localhost:8000/`.
