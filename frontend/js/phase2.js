@@ -483,14 +483,21 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
       rect(290 + i * 32, 505, 13, 3, '#fff1f6');
     }
 
-    if (duoImage) {
-      const bob = Math.sin(elapsed * 2.2) * 1.5;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(duoImage, 285, 222 + bob, 156, 118);
-    } else {
-      // Estado de reserva enquanto o sprite termina de carregar.
-      labelText('MALU ♡ ARTHUR', 480, 365, '#8d4d70', 16);
-    }
+   if (duoImage) {
+    const bob = Math.sin(elapsed * 2.2) * 1;
+
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.drawImage(
+        duoImage,
+        435,          // Posição horizontal
+        440 + bob,    // Posição vertical
+        90,           // Largura
+        68            // Altura
+    );
+} else {
+    labelText('MALU ♡ ARTHUR', 480, 365, '#8d4d70', 16);
+}
 
     // Pequenas bolhas de conversa ficam acima das cabeças, sem cobrir o sprite.
     const bob = Math.sin(elapsed * 2.8) * 2;
