@@ -1,0 +1,6 @@
+Recursos visuais da Fase 3:
+- fase3-malu-confronto-sombra-masculina.png: Malu e a sombra masculina, painel esquerdo da abertura.
+- fase3-arthur-confronto-sombra-feminina.png: Arthur e a sombra feminina, painel direito da abertura.
+- fase3-malu-no-colo-de-arthur.png: Malu sendo consolada no banco.
+- fase3-beijo-no-banco.png: pose do beijo sentados no banco, usada na transição final.
+- fase3-malu-frente.png e fase3-arthur-frente.png: personagens adultos para a caminhada.
