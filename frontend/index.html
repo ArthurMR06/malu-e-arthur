@@ -225,7 +225,7 @@
       <div id="phase2-toast" class="phase1-toast" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- Fase 3 — cutscene noturna -->
+    <!-- Fase 3 — vídeo de cutscene enviado pelo jogador -->
     <section id="phase3-screen" class="screen phase3-screen" aria-label="Fase 3: Dias difíceis" hidden>
       <div class="phase3-content">
         <header class="phase3-header">
@@ -233,48 +233,30 @@
             <p class="phase3-eyebrow">OUR PINK WORLD · FASE 03</p>
             <h2>Dias difíceis</h2>
           </div>
-          <div class="phase1-header-actions">
-            <button id="phase3-save" class="phase1-small-button phase3-back-button" type="button">♡ Salvar</button>
-            <button id="phase3-back" class="phase1-small-button phase3-back-button" type="button">← Voltar às fases</button>
-          </div>
+          <button id="phase3-back" class="phase1-small-button phase3-back-button" type="button">← Voltar às fases</button>
         </header>
 
-        <p id="phase3-objective" class="phase3-objective" hidden>MISSÃO: encontre a vendinha, compre uma bebida e tome 4 doses antes de procurar Arthur.</p>
         <div class="phase3-stage-frame">
-          <canvas id="phase3-canvas" width="960" height="540" aria-label="Fase noturna: duas discussões simultâneas em casas diferentes, missão na vendinha, caminhada até Arthur e cutscene silenciosa na praça."></canvas>
-        </div>
-
-        <div id="phase3-controls" class="phase3-controls" hidden aria-label="Controles da Fase 3">
-          <div class="phase3-pad" aria-label="Movimentação">
-            <span></span><button type="button" data-dir="up" aria-label="Mover para cima">▲</button><span></span>
-            <button type="button" data-dir="left" aria-label="Mover para esquerda">◀</button>
-            <button type="button" data-dir="down" aria-label="Mover para baixo">▼</button>
-            <button type="button" data-dir="right" aria-label="Mover para direita">▶</button>
-          </div>
-          <div class="phase3-control-actions">
-            <span id="phase3-shot-count" class="phase3-shot-count">Bebida: não comprada</span>
-            <button id="phase3-run" class="phase3-control-button" type="button">Correr</button>
-            <button id="phase3-interact" class="phase3-control-button phase3-interact-button" type="button">INTERAGIR</button>
-          </div>
-        </div>
-
-        <div id="phase3-toast" class="phase3-toast" role="status" aria-live="polite"></div>
-
-        <div id="phase3-shop-modal" class="phase3-shop-modal" hidden role="dialog" aria-modal="true" aria-labelledby="phase3-shop-title">
-          <div class="phase3-shop-card">
-            <p class="phase3-eyebrow">UMA PARADA NO CAMINHO</p>
-            <h3 id="phase3-shop-title">Vendinha da praça</h3>
-            <p id="phase3-shop-status">Uma bebida para acompanhar o caminho até a praça.</p>
-            <div class="phase3-shop-actions">
-              <button id="phase3-buy" class="phase3-control-button" type="button">Comprar bebida</button>
-              <button id="phase3-shot" class="phase3-control-button phase3-interact-button" type="button" hidden>Tomar shot · 0/4</button>
-              <button id="phase3-shop-close" class="phase3-shop-close" type="button">Continuar caminho</button>
-            </div>
+          <video
+            id="phase3-video"
+            class="phase3-video"
+            src="./assets/videos/fase3-cutscene.mp4"
+            poster="./assets/videos/fase3-poster.jpg"
+            preload="metadata"
+            playsinline
+            webkit-playsinline
+            disablepictureinpicture
+            controlslist="nodownload noplaybackrate"
+            aria-label="Cutscene da Fase 3: Dias difíceis"
+          ></video>
+          <div id="phase3-playback-fallback" class="phase3-playback-fallback" hidden>
+            <p>A cutscene está pronta para começar.</p>
+            <button id="phase3-play" class="phase3-play-button" type="button">▶ Assistir cutscene</button>
           </div>
         </div>
 
         <section id="phase3-complete" class="phase3-complete" hidden aria-live="polite">
-          <p>♡</p>
+          <p>♡ Fim da cutscene ♡</p>
           <div class="phase3-complete-actions">
             <button id="phase3-back-complete" class="soft-button" type="button">← Voltar às fases</button>
             <button id="phase3-replay" class="phase3-replay-button" type="button">↶ Voltar à fase 3</button>

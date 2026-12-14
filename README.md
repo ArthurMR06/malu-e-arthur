@@ -13,25 +13,18 @@ Projeto de jogo 2D para navegador, organizado em `frontend/` e `backend/`.
 O repositório usa GitHub Actions para publicar somente a pasta `frontend/`.
 Em **Settings → Pages**, mantenha **Source: GitHub Actions**.
 
-## Fase 3 — Dias difíceis
+## Fase 3 — Dias difíceis (cutscene em vídeo)
 
-A Fase 3 agora possui uma abertura simultânea em tela dividida, com Malu e Arthur em casas diferentes, seguida de uma pequena missão interativa:
+A Fase 3 foi simplificada: toda a antiga mecânica de exploração, vendinha, bebida, movimentação e sprites de cenas foi removida. A fase agora reproduz exclusivamente o vídeo fornecido para a cutscene.
 
-1. Malu sai para encontrar Arthur na praça.
-2. No caminho, aproxima-se da vendinha e interage.
-3. Compra uma bebida e toma quatro shots na própria vendinha.
-4. Depois das quatro doses, segue até Arthur e interage perto do banco.
-5. A aproximação ao banco é animada; a cena passa para Malu chorando no colo de Arthur, depois os dois se beijam e a tela escurece.
+- Vídeo: `frontend/assets/videos/fase3-cutscene.mp4`.
+- Capa exibida enquanto o vídeo carrega: `frontend/assets/videos/fase3-poster.jpg`.
+- Formato: MP4 com vídeo H.264 e áudio AAC, com reprodução inline em celulares.
+- A reprodução começa ao selecionar a Fase 3. Se o navegador bloquear autoplay com áudio, aparece o botão **Assistir cutscene**.
+- Durante a reprodução, **Voltar às fases** interrompe o vídeo e retorna à seleção.
+- Ao terminar, a fase é marcada como concluída e aparecem as opções **Voltar às fases** e **Voltar à fase 3** para assistir novamente.
 
-### Controles
-
-- Computador: setas ou WASD para andar, Shift para correr e E/Espaço para interagir.
-- Celular: setas na tela para andar, botão Correr e botão Interagir.
-- O botão **Voltar às fases** permanece disponível durante toda a fase.
-- **Salvar** registra o progresso local no navegador.
-- Na tela final, **Voltar à fase 3** reinicia a fase desde a abertura.
-
-O progresso da Fase 3 é salvo localmente no navegador/aparelho. Não há sincronização entre dispositivos nem backend ativo nesta versão.
+Não há controles de movimento, missão, loja, diálogos ou minigames na Fase 3.
 
 
 ## Fase 4 — O encontro no circo
