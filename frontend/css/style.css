@@ -1130,3 +1130,9 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
 .phase5-vn-back{border:1px solid #f2c6dc;background:#fbe5ef;color:#77435f;border-radius:5px;padding:6px 10px;font-size:11px;font-weight:800;box-shadow:2px 2px 0 #6f3a5c;cursor:pointer}
 .phase5-vn-back:active{transform:translateY(1px);box-shadow:1px 1px 0 #6f3a5c}
 @media(max-width:700px){.phase5-vn-top-actions{gap:7px}.phase5-vn-back{font-size:9px;padding:5px 7px}}
+
+/* Ajustes da Fase 5: escolhas visualmente neutras e retrato de Arthur com a taça. */
+.phase5-choice { border-color:#d58eae; background:linear-gradient(180deg,#fff7fb,#fbe5ef); }
+.phase5-choice .choice-mark { color:#cf6f9e; text-shadow:0 1px #fff; }
+.phase5-portrait-arthur img { max-width:112%; max-height:106%; object-position:center bottom; }
+.phase5-speaker-tab { min-width:105px; text-align:center; box-shadow:0 -2px 0 #fff6fa inset; }

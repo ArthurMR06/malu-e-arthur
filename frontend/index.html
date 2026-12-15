@@ -367,7 +367,7 @@
         <div class="phase5-stage-frame">
           <canvas id="phase5-canvas" width="960" height="540" aria-label="Casa de Malu e Arthur. Use as setas para explorar e interagir com objetos."></canvas>
         </div>
-        <p id="phase5-hint" class="phase5-hint">Use as setas ou WASD para andar. Aperte E ou Interagir perto de um objeto.</p>
+        <p id="phase5-hint" class="phase5-hint">Use as setas ou WASD para andar. Aperte E ou Interagir perto de um objeto; aproxime-se da porta para sair (isso encerra a fase).</p>
         <div class="phase5-controls" aria-label="Controles da fase 5">
           <div class="phase5-pad">
             <span></span><button type="button" data-phase5-dir="up" aria-label="Mover para cima">▲</button><span></span>
@@ -398,14 +398,12 @@
         <div class="phase5-vn-characters">
           <div id="phase5-malu-portrait" class="phase5-portrait phase5-portrait-malu">
             <img src="./assets/personagens/malu-adulta-visual-novel.png" alt="Malu" draggable="false">
-            <span>MALU</span>
           </div>
           <div id="phase5-arthur-portrait" class="phase5-portrait phase5-portrait-arthur">
-            <img src="./assets/personagens/arthur-adulto-visual-novel.png" alt="Arthur" draggable="false">
-            <span>ARTHUR</span>
+            <img src="./assets/personagens/arthur-sentado-vinho.png" alt="Arthur sentado segurando uma taça de vinho" draggable="false">
           </div>
         </div>
-        <div class="phase5-dialogue-panel">
+        <div class="phase5-dialogue-panel" aria-live="polite" aria-atomic="true">
           <div class="phase5-speaker-tab" id="phase5-speaker">MALU</div>
           <p id="phase5-dialogue-text">E aí, como você tá?</p>
           <div id="phase5-choice-prompt" class="phase5-choice-prompt" hidden>Escolha sua resposta:</div>

@@ -67,3 +67,12 @@ Na conversa, há três rodadas de escolhas. Cada rodada oferece uma resposta cor
 - `frontend/assets/personagens/malu-adulta-visual-novel.png` e `arthur-adulto-visual-novel.png`: retratos dos personagens na conversa.
 - `frontend/assets/personagens/malu-arthur-beijo-final.png`: ilustração do final feliz.
 
+
+## Atualização da Fase 5
+- Colisões revisadas para limitar a área caminhável ao interior da casa e reduzir bloqueios excessivos nos móveis.
+- Adicionadas interações opcionais com estante, sofá, mesa de centro, luminária, mesa de jantar, planta e fotografia.
+- A porta central agora é interativa: escolher sair encerra a fase como derrota, com opção de replay.
+- As respostas de Arthur mudam de acordo com a escolha feita em cada rodada.
+- Todas as alternativas exibem o mesmo coração, sem indicação visual da resposta correta.
+- Novo retrato de Arthur sentado segurando uma taça de vinho; o nome do falante aparece na aba da caixa de diálogo.
+- O salvamento individual da Fase 5 foi versionado para reiniciar posições antigas incompatíveis com os novos limites da casa.
