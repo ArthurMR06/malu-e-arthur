@@ -1136,3 +1136,148 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
 .phase5-choice .choice-mark { color:#cf6f9e; text-shadow:0 1px #fff; }
 .phase5-portrait-arthur img { max-width:112%; max-height:106%; object-position:center bottom; }
 .phase5-speaker-tab { min-width:105px; text-align:center; box-shadow:0 -2px 0 #fff6fa inset; }
+
+/* Revisão da Fase 5: colisões firmes, retrato em primeira pessoa e termômetro animado. */
+.phase5-vn-characters.phase5-first-person {
+  inset: 0 0 105px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.phase5-first-person .phase5-portrait-arthur {
+  right: clamp(12px, 7vw, 104px);
+  bottom: -18px;
+  width: min(58vw, 610px);
+  height: min(84vh, 680px);
+  opacity: 1;
+  filter: drop-shadow(0 10px 10px #160d1d99);
+}
+.phase5-first-person .phase5-portrait-arthur img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+}
+.phase5-first-person .phase5-portrait-arthur.is-listening {
+  opacity: .92;
+  filter: brightness(.9) drop-shadow(0 10px 10px #160d1d99);
+}
+.phase5-first-person .phase5-portrait-arthur.is-speaking {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.012);
+  filter: drop-shadow(0 0 16px #ffc3df88) drop-shadow(0 10px 10px #160d1d99);
+}
+.phase5-love-meter {
+  position: absolute;
+  z-index: 6;
+  top: 76px;
+  right: 22px;
+  width: 64px;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 8px;
+  background: linear-gradient(160deg, #fff2f8ed, #e8a9c9e8);
+  border: 2px solid #ffe4f0;
+  outline: 2px solid #8c4c70;
+  border-radius: 8px;
+  box-shadow: 4px 5px 0 #24132977;
+  color: #733b5b;
+  text-shadow: 0 1px #fff;
+}
+.phase5-love-title {
+  font: 900 9px/1.1 monospace;
+  letter-spacing: .08em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.phase5-love-track {
+  position: relative;
+  width: 23px;
+  height: 132px;
+  overflow: hidden;
+  border: 2px solid #9a557b;
+  border-radius: 14px;
+  background: linear-gradient(#583047, #8f526f);
+  box-shadow: inset 0 2px 5px #26122688, 0 0 0 2px #fff8fb;
+  display: flex;
+  align-items: flex-end;
+}
+.phase5-love-fill {
+  width: 100%;
+  height: 40%;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #ffb6d7 0%, #ec6da8 60%, #c84687 100%);
+  box-shadow: 0 0 13px #ff8dc4aa;
+  transition: height .55s cubic-bezier(.2,.8,.2,1), filter .35s ease;
+}
+.phase5-love-count {
+  font: 900 11px/1 monospace;
+  color: #713a59;
+  white-space: nowrap;
+}
+.phase5-love-meter .phase5-hearts {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  color: #b83f79;
+  text-shadow: 0 1px #fff;
+}
+.phase5-vn-topbar { padding-right: 24px; }
+.phase5-dialogue-panel { background: linear-gradient(120deg, #fff7fbf5, #f8ddebF2); }
+
+@media (max-width: 700px) {
+  .phase5-vn-characters.phase5-first-person { inset: 0 0 168px; }
+  .phase5-first-person .phase5-portrait-arthur {
+    right: -7vw;
+    bottom: -10px;
+    width: 76vw;
+    height: 61vh;
+  }
+  .phase5-love-meter {
+    top: 59px;
+    right: 8px;
+    width: 48px;
+    min-height: 158px;
+    gap: 5px;
+    padding: 7px 5px;
+  }
+  .phase5-love-track { width: 18px; height: 91px; }
+  .phase5-love-title { font-size: 7px; }
+  .phase5-love-meter .phase5-hearts { font-size: 8px; }
+  .phase5-love-count { font-size: 9px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .phase5-vn-characters.phase5-first-person { inset: 0 0 110px; }
+  .phase5-first-person .phase5-portrait-arthur {
+    right: 9%;
+    bottom: -24px;
+    width: min(48vw, 440px);
+    height: 78vh;
+  }
+  .phase5-love-meter { top: 52px; right: 14px; min-height: 138px; }
+  .phase5-love-track { height: 73px; }
+}
+/* Ajuste fino do enquadramento: Arthur fica em destaque sem cortar o topo do cabelo. */
+.phase5-first-person .phase5-portrait-arthur {
+  right: clamp(12px, 8vw, 100px);
+  bottom: -12px;
+  width: min(52vw, 560px);
+  height: min(73vh, 570px);
+}
+@media (max-width: 700px) {
+  .phase5-first-person .phase5-portrait-arthur {
+    right: -5vw;
+    bottom: -6px;
+    width: 73vw;
+    height: 57vh;
+  }
+}

@@ -2,7 +2,7 @@ import { loadCharacterSprite, drawCharacterFrame } from './sprites.js';
 
 const $ = (id) => document.getElementById(id);
 const WORLD = { width: 960, height: 540 };
-const SAVE_KEY = 'ourPinkWorld.phase5.v2';
+const SAVE_KEY = 'ourPinkWorld.phase5.v3';
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -12,31 +12,37 @@ const HOTSPOTS = {
   tv: { x: 54, y: 300, radius: 48 },
   sofa: { x: 390, y: 282, radius: 46 },
   coffeeTable: { x: 282, y: 354, radius: 42 },
-  lamp: { x: 390, y: 238, radius: 40 },
+  lamp: { x: 370, y: 222, radius: 44 },
   fridge: { x: 770, y: 229, radius: 48 },
   wine: { x: 700, y: 224, radius: 44 },
   arthur: { x: 420, y: 365, radius: 68 },
-  diningTable: { x: 800, y: 394, radius: 48 },
-  flowers: { x: 800, y: 418, radius: 42 },
+  diningTable: { x: 690, y: 387, radius: 50 },
+  flowers: { x: 695, y: 420, radius: 50 },
   plant: { x: 887, y: 278, radius: 38 },
   photo: { x: 236, y: 432, radius: 42 },
   door: { x: 480, y: 488, radius: 42 }
 };
 
-// Colisores estreitos, alinhados ao pé/base dos móveis. A parte superior da
-// imagem é parede; o limite de piso em canMoveTo impede atravessar essa parede.
+// Colisores do cenário: retângulos posicionados sobre a base real dos móveis.
+// O personagem usa uma hitbox circular nos pés e limites rígidos para as paredes.
+// Os limites também impedem atravessar a abertura inferior/porta sem interagir.
 const SOLIDS = [
-  { x: 68, y: 190, w: 104, h: 38 },       // base da estante esquerda
-  { x: 158, y: 230, w: 210, h: 55 },     // sofá
-  { x: 207, y: 292, w: 147, h: 55 },     // mesa de centro
-  { x: 434, y: 169, w: 305, h: 43 },     // bancada/armários da cozinha
-  { x: 735, y: 177, w: 78, h: 45 },      // geladeira
-  { x: 711, y: 307, w: 188, h: 73 },     // mesa de jantar e cadeiras
-  { x: 120, y: 449, w: 174, h: 35 },     // aparador inferior
-  { x: 704, y: 445, w: 120, h: 37 },     // estante inferior
-  { x: 836, y: 452, w: 68, h: 27 },      // puff inferior direito
-  { x: 0, y: 486, w: 402, h: 54 },       // parede inferior esquerda
-  { x: 558, y: 486, w: 402, h: 54 }     // parede inferior direita (porta livre)
+  { x: 0,   y: 214, w: 86,  h: 112 }, // TV e rack lateral
+  { x: 65,  y: 92,  w: 92,  h: 116 }, // estante esquerda
+  { x: 151, y: 224, w: 210, h: 59 },  // sofá e braços
+  { x: 203, y: 285, w: 148, h: 65 },  // mesa de centro
+  { x: 305, y: 142, w: 133, h: 70 },  // aparador, luminária e vaso
+  { x: 423, y: 115, w: 315, h: 99 },  // bancada, pia e armários da cozinha
+  { x: 735, y: 62,  w: 82,  h: 153 },  // geladeira
+  { x: 825, y: 147, w: 86,  h: 79 },  // aparador e luminária direita
+  { x: 889, y: 211, w: 65,  h: 82 },   // planta grande direita
+  { x: 8,   y: 318, w: 57,  h: 77 },   // vaso grande esquerdo
+  { x: 60,  y: 322, w: 54,  h: 42 },  // puff esquerdo
+  { x: 710, y: 270, w: 196, h: 130 }, // mesa de jantar e cadeiras
+  { x: 101, y: 438, w: 205, h: 46 },  // aparador inferior esquerdo
+  { x: 600, y: 416, w: 90,  h: 62 },  // vaso inferior central
+  { x: 699, y: 403, w: 129, h: 81 },  // estante inferior direita
+  { x: 826, y: 401, w: 106, h: 82 }  // puff e móvel inferior direito
 ];
 
 export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete = () => {} } = {}) {
@@ -57,8 +63,10 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
   const choicePrompt = $('phase5-choice-prompt');
   const advanceButton = $('phase5-advance');
   const hearts = $('phase5-hearts');
-  const maluPortrait = $('phase5-malu-portrait');
   const arthurPortrait = $('phase5-arthur-portrait');
+  const loveFill = $('phase5-love-fill');
+  const loveMeter = $('phase5-love-meter');
+  const loveCount = $('phase5-love-count');
   const ending = $('phase5-ending');
   const endingCard = ending.querySelector('.phase5-ending-card');
   const endingTitle = $('phase5-ending-title');
@@ -91,6 +99,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
   const freshState = () => ({
     player: { x: 500, y: 420, direction: 'frente', frame: 0 },
     fridgeOpen: false,
+    lampOn: true,
     hasGlass: false,
     hasWine: false,
     hasMixedWine: false,
@@ -106,16 +115,17 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
   function readSavedState() {
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (!saved || saved.version !== 2) return null;
+      if (!saved || saved.version !== 3) return null;
       const state = freshState();
-      const savedX = clamp(Number(saved.player?.x) || 500, 28, 932);
-      const savedY = clamp(Number(saved.player?.y) || 420, 208, 514);
+      const savedX = clamp(Number(saved.player?.x) || 500, 44, 916);
+      const savedY = clamp(Number(saved.player?.y) || 420, 222, 456);
       if (canMoveTo(savedX, savedY)) {
         state.player.x = savedX;
         state.player.y = savedY;
       }
       state.player.direction = ['frente','costas','esquerda','direita'].includes(saved.player?.direction) ? saved.player.direction : 'frente';
       ['fridgeOpen','hasGlass','hasWine','hasMixedWine','started','completed','failed'].forEach((key) => state[key] = Boolean(saved[key]));
+      state.lampOn = saved.lampOn !== false;
       state.hearts = clamp(Number(saved.hearts ?? 2), 0, 5);
       state.correctChoices = clamp(Number(saved.correctChoices ?? 0), 0, 3);
       state.choicesMade = clamp(Number(saved.choicesMade ?? 0), 0, 3);
@@ -132,9 +142,10 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
 
   function getSaveData() {
     return {
-      version: 2,
+      version: 3,
       player: { x: state.player.x, y: state.player.y, direction: state.player.direction },
       fridgeOpen: state.fridgeOpen,
+      lampOn: state.lampOn,
       hasGlass: state.hasGlass,
       hasWine: state.hasWine,
       hasMixedWine: state.hasMixedWine,
@@ -217,12 +228,15 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function canMoveTo(x, y) {
-    // Limites internos da casa: impede atravessar as paredes superior e laterais.
-    // A única abertura na parede inferior é a porta central, que pode ser alcançada
-    // para interagir e encerrar a noite (mas não atravessada sem escolher sair).
-    if (x < 27 || x > 933 || y < 207 || y > 514) return false;
-    if (y > 477 && !(x >= 405 && x <= 558 && y <= 506)) return false;
-    return !SOLIDS.some((rect) => circleHitsRect(x, y, rect, 10));
+    // Limites contínuos das quatro paredes. A porta inferior é apenas um ponto
+    // de interação: a personagem pode chegar até a frente dela, mas nunca atravessar.
+    const FOOT_RADIUS = 12;
+    if (x < 32 + FOOT_RADIUS || x > 928 - FOOT_RADIUS) return false;
+    if (y < 210 + FOOT_RADIUS || y > 468 - FOOT_RADIUS) return false;
+
+    // Cada móvel usa a sua área de base; a hitbox dos pés impede que Malu
+    // atravesse TV, estantes, sofá, mesas, bancada, geladeira, cadeiras e vasos.
+    return !SOLIDS.some((rect) => circleHitsRect(x, y, rect, FOOT_RADIUS));
   }
 
   function loadAssets() {
@@ -241,6 +255,24 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
       maluSprite = malu;
       arthurSprite = arthur;
     });
+  }
+
+  function drawRoomLighting() {
+    ctx.save();
+    if (!state.lampOn) {
+      // Ao apagar, o ambiente inteiro perde luminosidade, sem esconder sprites/UI.
+      ctx.fillStyle = 'rgba(18, 10, 29, 0.38)';
+      ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+    } else {
+      // Halo quente da luminária da sala, sobre o cenário e sob os personagens.
+      const glow = ctx.createRadialGradient(350, 160, 8, 350, 160, 190);
+      glow.addColorStop(0, 'rgba(255, 226, 165, 0.24)');
+      glow.addColorStop(0.55, 'rgba(255, 206, 157, 0.10)');
+      glow.addColorStop(1, 'rgba(255, 206, 157, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(150, 0, 400, 350);
+    }
+    ctx.restore();
   }
 
   function drawFridgeOpen() {
@@ -300,6 +332,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     ctx.imageSmoothingEnabled = false;
     if (backgroundImage) ctx.drawImage(backgroundImage, 0, 0, WORLD.width, WORLD.height);
     else { ctx.fillStyle = '#5c3b58'; ctx.fillRect(0,0,WORLD.width,WORLD.height); }
+    drawRoomLighting();
 
     drawFridgeOpen();
     if (!state.hasGlass) drawWorldItem(765, 170, 'cup', currentHotspot === 'fridge' && state.fridgeOpen);
@@ -329,7 +362,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     } else if (currentHotspot === 'coffeeTable') {
       drawPrompt('E · Olhar a mesa de centro', HOTSPOTS.coffeeTable.x, HOTSPOTS.coffeeTable.y - 26);
     } else if (currentHotspot === 'lamp') {
-      drawPrompt('E · Acender a luminária', HOTSPOTS.lamp.x, HOTSPOTS.lamp.y - 24);
+      drawPrompt(state.lampOn ? 'E · Apagar a luminária' : 'E · Acender a luminária', HOTSPOTS.lamp.x, HOTSPOTS.lamp.y - 24);
     } else if (currentHotspot === 'diningTable') {
       drawPrompt('E · Examinar a mesa', HOTSPOTS.diningTable.x, HOTSPOTS.diningTable.y - 30);
     } else if (currentHotspot === 'plant') {
@@ -373,7 +406,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     else if (currentHotspot === 'bookshelf') setHint('Alguns livros que Malu já leu estão organizados na estante.');
     else if (currentHotspot === 'sofa') setHint('O sofá parece confortável. Há uma manta dobrada no braço.');
     else if (currentHotspot === 'coffeeTable') setHint('Um livro e uma xícara ficaram esquecidos na mesa de centro.');
-    else if (currentHotspot === 'lamp') setHint('A luminária deixa a sala com uma luz quentinha.');
+    else if (currentHotspot === 'lamp') setHint(state.lampOn ? 'A luminária está acesa. Aperte Interagir para apagar.' : 'A sala está mais escura. Aperte Interagir para acender a luminária.');
     else if (currentHotspot === 'diningTable') setHint('A mesa está arrumada para uma noite especial.');
     else if (currentHotspot === 'plant') setHint('A planta parece precisar de um pouquinho de água.');
     else if (currentHotspot === 'photo') setHint('Uma fotografia antiga guarda uma lembrança querida.');
@@ -381,17 +414,23 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function updateHearts() {
-    hearts.textContent = `${'♥ '.repeat(state.hearts)}${'♡ '.repeat(5 - state.hearts)}`.trim();
+    const full = '♥ '.repeat(state.hearts);
+    const empty = '♡ '.repeat(5 - state.hearts);
+    hearts.textContent = `${full}${empty}`.trim();
     hearts.setAttribute('aria-label', `${state.hearts} de 5 corações`);
+    loveFill.style.height = `${(state.hearts / 5) * 100}%`;
+    loveCount.textContent = `${state.hearts}/5`;
+    loveMeter.setAttribute('aria-valuenow', String(state.hearts));
+    loveMeter.setAttribute('aria-valuetext', `${state.hearts} de 5 corações`);
   }
 
   function setSpeaker(name) {
     speaker.textContent = name;
     speaker.setAttribute('aria-label', `Balão de fala de ${name}`);
-    maluPortrait.classList.toggle('is-speaking', name === 'MALU');
-    maluPortrait.classList.toggle('is-listening', name !== 'MALU');
+    // Cena em primeira pessoa: Arthur é o único personagem visível na tela.
+    // Quando Malu fala, Arthur permanece no enquadramento como ouvinte.
     arthurPortrait.classList.toggle('is-speaking', name === 'ARTHUR');
-    arthurPortrait.classList.toggle('is-listening', name !== 'ARTHUR');
+    arthurPortrait.classList.toggle('is-listening', name === 'MALU');
   }
 
   function showLine(name, text) {
@@ -633,6 +672,11 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
       startConversation();
       return;
     }
+    if (currentHotspot === 'lamp') {
+      state.lampOn = !state.lampOn;
+      showToast(state.lampOn ? 'A luminária foi acesa. ✨' : 'A luminária foi apagada.');
+      save(false); render(); return;
+    }
     if (currentHotspot === 'tv') {
       showToast('A comédia romântica está pausada bem na melhor parte.');
       return;
@@ -651,7 +695,6 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
       bookshelf: 'Malu passa os dedos pelas lombadas. Um livro antigo chama sua atenção. 📚',
       sofa: 'A manta no sofá ainda está quentinha. Malu sorri ao lembrar de tardes tranquilas. ♡',
       coffeeTable: 'Há uma xícara e um livro sobre a mesa. Malu deixa tudo organizado.',
-      lamp: 'Malu ajusta a luminária. A sala fica ainda mais aconchegante. ✨',
       diningTable: 'A mesa está pronta para duas pessoas. Tudo parece no lugar.',
       plant: 'Malu confere a terra do vaso e ajeita as folhas. 🌿',
       photo: 'Malu observa a fotografia por um instante e sente o coração apertar.'

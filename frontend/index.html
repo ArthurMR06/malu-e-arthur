@@ -393,12 +393,15 @@
         <div class="phase5-vn-backdrop"></div>
         <div class="phase5-vn-topbar">
           <span>OUR PINK WORLD · UMA CONVERSA IMPORTANTE</span>
-          <div class="phase5-vn-top-actions"><div id="phase5-hearts" class="phase5-hearts" aria-label="Termômetro de afinidade">♥ ♥ ♥ ♡ ♡</div><button id="phase5-vn-back" type="button">← Fases</button></div>
+          <div class="phase5-vn-top-actions"><button id="phase5-vn-back" type="button">← Fases</button></div>
         </div>
-        <div class="phase5-vn-characters">
-          <div id="phase5-malu-portrait" class="phase5-portrait phase5-portrait-malu">
-            <img src="./assets/personagens/malu-adulta-visual-novel.png" alt="Malu" draggable="false">
-          </div>
+        <div class="phase5-love-meter" id="phase5-love-meter" role="progressbar" aria-label="Termômetro do amor" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2" aria-valuetext="2 de 5 corações">
+          <span class="phase5-love-title">AMOR</span>
+          <div class="phase5-love-track"><div id="phase5-love-fill" class="phase5-love-fill" style="height:40%"></div></div>
+          <div id="phase5-hearts" class="phase5-hearts" aria-label="2 de 5 corações">♥ ♥ ♡ ♡ ♡</div>
+          <span id="phase5-love-count" class="phase5-love-count">2/5</span>
+        </div>
+        <div class="phase5-vn-characters phase5-first-person">
           <div id="phase5-arthur-portrait" class="phase5-portrait phase5-portrait-arthur">
             <img src="./assets/personagens/arthur-sentado-vinho.png" alt="Arthur sentado segurando uma taça de vinho" draggable="false">
           </div>

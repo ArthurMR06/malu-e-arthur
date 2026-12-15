@@ -64,7 +64,7 @@ Na conversa, há três rodadas de escolhas. Cada rodada oferece uma resposta cor
 
 ### Recursos visuais da Fase 5
 - `frontend/assets/cenarios/casa-fase5.png`: cenário de exploração da casa.
-- `frontend/assets/personagens/malu-adulta-visual-novel.png` e `arthur-adulto-visual-novel.png`: retratos dos personagens na conversa.
+- `frontend/assets/personagens/arthur-sentado-vinho.png`: retrato de Arthur sentado com a taça, em enquadramento de primeira pessoa; Malu não aparece como retrato durante a conversa.
 - `frontend/assets/personagens/malu-arthur-beijo-final.png`: ilustração do final feliz.
 
 
@@ -76,3 +76,13 @@ Na conversa, há três rodadas de escolhas. Cada rodada oferece uma resposta cor
 - Todas as alternativas exibem o mesmo coração, sem indicação visual da resposta correta.
 - Novo retrato de Arthur sentado segurando uma taça de vinho; o nome do falante aparece na aba da caixa de diálogo.
 - O salvamento individual da Fase 5 foi versionado para reiniciar posições antigas incompatíveis com os novos limites da casa.
+
+
+## Revisão de colisões e visual novel da Fase 5
+- A área caminhável agora respeita os quatro limites da casa: paredes superior, laterais e inferior. A porta inferior é alcançada para interação, mas não pode ser atravessada andando.
+- As hitboxes usam a área dos pés de Malu e incluem TV/rack, estantes, sofá, mesa de centro, aparadores, bancada, geladeira, mesa e cadeiras de jantar, vasos, puff e móveis inferiores.
+- Os pontos de interação da mesa e das flores foram reposicionados para locais acessíveis sem atravessar móveis.
+- A conversa agora usa enquadramento em primeira pessoa: somente Arthur aparece sentado com a taça; a aba da caixa de diálogo identifica MALU ou ARTHUR conforme o falante.
+- O termômetro de amor fica fixo no canto superior direito e seu preenchimento vertical anima conforme os corações aumentam ou diminuem.
+- A luminária é alternável: interagir apaga ou acende a sala e o estado é mantido no salvamento local.
+- O salvamento local da Fase 5 foi atualizado para a versão 3, pois as posições antigas podem ficar dentro das novas áreas de colisão.
