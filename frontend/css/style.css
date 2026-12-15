@@ -1281,3 +1281,366 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
     height: 57vh;
   }
 }
+
+/* =========================================================
+   AJUSTES VISUAIS — FASES 1, 2 E 4
+   ========================================================= */
+/* Fase 2: cartões sem moldura interna, para os novos sprites isolados ficarem maiores. */
+.p4-memory-card {
+  display:grid;
+  place-items:center;
+  padding:5px;
+  aspect-ratio:1 / 1;
+  border:3px solid #b85e91;
+  border-radius:8px;
+  background:linear-gradient(145deg,#fff4fa,#f6c9df);
+  box-shadow:3px 3px 0 #8b4771, inset 0 0 0 2px rgba(255,255,255,.7);
+}
+.p4-memory-card img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  image-rendering:pixelated;
+  filter:drop-shadow(1px 2px 0 rgba(86,43,73,.18));
+}
+.p4-memory-card.is-flipped { transform:translateY(-2px) scale(1.04); }
+.p4-memory-card.is-matched { border-color:#83b878; background:#e5f4dc; box-shadow:3px 3px 0 #83a975; }
+
+/* Boca do palhaço: rosto limpo, bolinha com trajetórias diferentes e confirmação visual. */
+.p4-clown-layout { width:min(100%,500px); gap:22px; }
+.p4-clown-target-stage {
+  position:relative;
+  width:min(44%,205px);
+  min-width:140px;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+}
+.p4-clown-target-stage .p4-clown-mouth-art {
+  display:block;
+  width:100%;
+  max-height:215px;
+  object-fit:contain;
+  border:0;
+  background:transparent;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 5px 0 rgba(77,39,75,.2));
+}
+.p4-clown-ball {
+  position:absolute;
+  left:9%;
+  bottom:8%;
+  z-index:3;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  border:2px solid #fff1b7;
+  background:radial-gradient(circle at 30% 25%,#fff4b5 0 15%,#ffb34f 35%,#dc5277 80%);
+  box-shadow:0 2px 4px rgba(61,30,61,.35);
+  opacity:0;
+}
+.p4-clown-ball.is-thrown.is-hit { animation:p4-clown-throw-hit .56s cubic-bezier(.2,.76,.3,1) forwards; }
+.p4-clown-ball.is-thrown.is-miss { animation:p4-clown-throw-miss .56s ease-in forwards; }
+.p4-shot-result {
+  position:absolute;
+  z-index:4;
+  top:5px;
+  right:-8px;
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+  border:3px solid #fff;
+  border-radius:50%;
+  font:bold 32px/1 Arial,sans-serif;
+  opacity:0;
+  transform:scale(.55) rotate(-18deg);
+  pointer-events:none;
+  box-shadow:0 3px 10px rgba(48,20,50,.3);
+}
+.p4-shot-result.is-visible { opacity:1; animation:p4-shot-pop .28s steps(3,end) both; }
+.p4-shot-result.is-hit { color:#fff; background:#56a75b; border-color:#eaffd9; }
+.p4-shot-result.is-miss { color:#fff; background:#d84968; border-color:#ffe1eb; }
+@keyframes p4-clown-throw-hit {
+  0% { opacity:1; transform:translate(0,0) scale(.65); }
+  52% { opacity:1; transform:translate(90px,-82px) scale(1.08); }
+  78% { opacity:1; transform:translate(112px,-103px) scale(.9); }
+  100% { opacity:0; transform:translate(116px,-105px) scale(.35); }
+}
+@keyframes p4-clown-throw-miss {
+  0% { opacity:1; transform:translate(0,0) scale(.7); }
+  52% { opacity:1; transform:translate(75px,-55px) scale(1); }
+  100% { opacity:0; transform:translate(118px,-5px) rotate(180deg) scale(.6); }
+}
+@keyframes p4-shot-pop { 0%{opacity:0;transform:scale(.45) rotate(-20deg)} 75%{opacity:1;transform:scale(1.12) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+
+/* Jogo da força: a personagem acerta/erra, o X surge no aparelho e a bola sobe até o sino. */
+.p4-strength-scene {
+  width:min(100%,500px);
+  min-height:205px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:24px;
+  padding:10px 18px 4px;
+  border:3px solid #b86c9b;
+  border-radius:12px;
+  background:linear-gradient(180deg,#57315e 0%,#382342 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,222,244,.22), 4px 5px 0 #9a5a84;
+  overflow:hidden;
+  position:relative;
+}
+.p4-strength-scene::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:8px;
+  background:repeating-linear-gradient(90deg,#ffe69c 0 8px,#df73a7 8px 18px,#fff1d0 18px 25px);
+  opacity:.9;
+}
+.p4-strength-performer {
+  position:relative;
+  width:132px;
+  height:178px;
+  flex:0 0 132px;
+  transform-origin:50% 100%;
+  z-index:2;
+}
+.p4-strength-character {
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:112px;
+  height:174px;
+  object-fit:contain;
+  object-position:center bottom;
+  image-rendering:pixelated;
+  filter:drop-shadow(2px 3px 0 rgba(19,10,25,.38));
+}
+.p4-strength-hammer {
+  position:absolute;
+  z-index:3;
+  width:8px;
+  height:56px;
+  right:13px;
+  top:62px;
+  border:2px solid #54334e;
+  border-radius:2px;
+  background:linear-gradient(90deg,#b86a49,#f0b16c 50%,#8e4b50);
+  transform:rotate(-42deg);
+  transform-origin:50% 85%;
+  box-shadow:1px 2px 0 rgba(16,8,20,.35);
+}
+.p4-strength-hammer::before {
+  content:"";
+  position:absolute;
+  width:38px;
+  height:18px;
+  left:-17px;
+  top:-7px;
+  border:3px solid #58384f;
+  border-radius:4px;
+  background:linear-gradient(180deg,#f59ab5,#c94c83 55%,#843c6b);
+  box-shadow:inset 0 3px rgba(255,255,255,.28);
+}
+.p4-strength-hammer.is-swinging { animation:p4-mallet-swing .45s steps(5,end); }
+.p4-strength-performer.is-hitting { animation:p4-malu-hit .42s ease-out; }
+.p4-strength-performer.is-miss { animation:p4-malu-miss .48s ease-in-out; }
+.p4-strength-performer.is-celebrating { animation:p4-malu-cheer .65s ease-in-out infinite alternate; }
+.p4-strength-reaction {
+  position:absolute;
+  top:7px;
+  right:-3px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:3px solid #ffe8f0;
+  border-radius:50%;
+  background:#dc3b5d;
+  color:white;
+  font:bold 36px/1 Arial,sans-serif;
+  opacity:0;
+  transform:scale(.3) rotate(-25deg);
+  pointer-events:none;
+}
+.p4-strength-reaction.is-visible { opacity:1; animation:p4-shot-pop .25s steps(3,end) both; }
+.p4-strength-machine {
+  width:158px;
+  height:190px;
+  flex:0 0 158px;
+  position:relative;
+  border:4px solid #663b65;
+  border-radius:12px 12px 9px 9px;
+  background:linear-gradient(90deg,#a94985,#f28cba 18%,#c75b9a 50%,#873c76 82%,#542b5f);
+  box-shadow:inset 0 0 0 4px rgba(255,231,245,.32), 0 6px 0 #39213f;
+}
+.p4-strength-machine::before {
+  content:"";
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:7px;
+  height:17px;
+  border:3px solid #663b65;
+  border-radius:5px;
+  background:linear-gradient(#f6b4d1,#b8548c);
+}
+.p4-strength-bell {
+  position:absolute;
+  top:-22px;
+  left:50%;
+  width:37px;
+  height:32px;
+  transform:translateX(-50%);
+  border:3px solid #65404f;
+  border-radius:45% 45% 35% 35%;
+  background:linear-gradient(90deg,#b57a2e,#ffe48c 48%,#c58b35);
+  box-shadow:0 0 0 3px rgba(255,230,148,.2), inset 0 3px rgba(255,255,255,.45);
+  transform-origin:50% 0;
+}
+.p4-strength-bell::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-7px;
+  width:9px;
+  height:8px;
+  transform:translateX(-50%);
+  border:2px solid #65404f;
+  border-radius:50%;
+  background:#e3a84c;
+}
+.p4-strength-bell.is-ringing { animation:p4-bell-ring .14s ease-in-out 7; }
+.p4-strength-score {
+  position:absolute;
+  top:14px;
+  right:8px;
+  width:78px;
+  padding:4px 3px;
+  border:3px solid #422641;
+  border-radius:5px;
+  background:#211a32;
+  color:#ffd987;
+  font:900 21px/1.1 monospace;
+  text-align:center;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+}
+.p4-strength-tower {
+  position:absolute;
+  left:17px;
+  bottom:25px;
+  width:42px;
+  height:118px;
+  border:4px solid #56334e;
+  border-radius:7px;
+  background:linear-gradient(180deg,#e95575 0 22%,#e9ad55 22% 42%,#83bb6c 42% 60%,#e9ad55 60% 80%,#df5b7d 80% 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),3px 3px 0 rgba(40,18,45,.35);
+}
+.p4-strength-tower-light {
+  position:absolute;
+  left:6px;
+  top:5px;
+  width:20px;
+  height:20px;
+  border:2px solid #603e57;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff8c2,#f6b65b 50%,#a84b68);
+  box-shadow:0 0 9px rgba(255,230,140,.65);
+}
+.p4-strength-green-zone {
+  position:absolute;
+  left:4px;
+  right:4px;
+  top:47%;
+  height:10%;
+  border-top:2px solid #e9ffe1;
+  border-bottom:2px solid #e9ffe1;
+  background:rgba(74,174,80,.88);
+}
+.p4-strength-meter-marker {
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:31px;
+  height:6px;
+  transform:translate(-50%,50%);
+  border:2px solid #fff4bf;
+  background:#e85f8f;
+  box-shadow:0 0 6px #fff;
+}
+.p4-force-ball {
+  position:absolute;
+  left:29px;
+  bottom:31px;
+  width:15px;
+  height:15px;
+  border:2px solid #fff1b5;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#fff6c0,#ffbd54 45%,#dd4c72 90%);
+  box-shadow:0 0 7px #ffd477;
+  opacity:1;
+}
+.p4-force-ball.is-launched { animation:p4-strength-ball-launch .82s cubic-bezier(.18,.76,.25,1.05) forwards; }
+.p4-strength-base-star { position:absolute; bottom:0; left:50%; transform:translateX(-50%); color:#ffe19b; font-size:18px; text-shadow:1px 2px #75456d; }
+.p4-strength-scene.is-miss .p4-strength-machine { animation:p4-machine-shake .42s ease; filter:saturate(1.3); }
+.p4-strength-scene.is-miss .p4-strength-score { color:#ff7285; border-color:#ef6574; }
+.p4-strength-scene.is-success .p4-strength-machine { box-shadow:0 0 20px #a8e989,inset 0 0 0 4px rgba(255,231,245,.35),0 6px 0 #39213f; }
+.p4-strength-scene.is-success .p4-strength-score { color:#aaff87; border-color:#b6ec91; text-shadow:0 0 8px #9cff72; }
+.p4-strength-scene.is-success .p4-strength-bell { box-shadow:0 0 18px #ffe28b; }
+.p4-strength-gauge-wrap { width:min(100%,460px); display:flex; flex-direction:column; align-items:center; gap:7px; }
+.p4-strength-gauge { position:relative; width:100%; height:24px; border:3px solid #94547e; border-radius:5px; background:linear-gradient(90deg,#dc719b,#efc875,#8bc77c,#efc875,#dc719b); box-shadow:3px 3px #a87894; }
+.p4-strength-green { position:absolute; left:46%; width:11%; top:0; bottom:0; background:rgba(65,160,74,.95); border-left:2px solid #edffde; border-right:2px solid #edffde; }
+.p4-strength-marker { position:absolute; top:-7px; left:0; width:7px; height:32px; background:#fff; border:2px solid #74385f; transform:translateX(-50%); }
+.p4-strength-hint { color:#834664; font-size:11px; font-weight:900; }
+@keyframes p4-mallet-swing { 0%{transform:rotate(-50deg)} 58%{transform:rotate(48deg)} 100%{transform:rotate(8deg)} }
+@keyframes p4-malu-hit { 0%{transform:translateY(0)} 45%{transform:translateY(8px) rotate(4deg)} 100%{transform:translateY(0)} }
+@keyframes p4-malu-miss { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px) rotate(-4deg)} 55%{transform:translateX(5px) rotate(4deg)} }
+@keyframes p4-malu-cheer { from{transform:translateY(0)} to{transform:translateY(-6px)} }
+@keyframes p4-machine-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-4px)} 60%{transform:translateX(4px)} }
+@keyframes p4-strength-ball-launch {
+  0%{left:29px;bottom:31px;opacity:1;transform:scale(1)}
+  38%{left:37px;bottom:80px;opacity:1;transform:scale(1.15)}
+  72%{left:48px;bottom:147px;opacity:1;transform:scale(.95)}
+  100%{left:55px;bottom:176px;opacity:0;transform:scale(.45)}
+}
+
+@media (max-width:700px) {
+  .p4-memory-grid { width:100%; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  .p4-memory-card { min-width:0; padding:3px; }
+  .p4-clown-layout { width:100%; gap:10px; }
+  .p4-clown-target-stage { width:43%; min-width:112px; }
+  .p4-clown-target-stage .p4-clown-mouth-art { max-height:145px; }
+  .p4-shot-result { width:36px; height:36px; font-size:27px; right:-4px; }
+  .p4-game-stats strong { font-size:12px; }
+  .p4-game-stats p { font-size:10px!important; }
+  .p4-strength-scene { min-height:174px; gap:10px; padding:10px 8px 4px; }
+  .p4-strength-performer { width:100px; height:148px; flex-basis:100px; }
+  .p4-strength-character { width:94px; height:145px; }
+  .p4-strength-hammer { right:4px; top:51px; transform:scale(.82) rotate(-42deg); }
+  .p4-strength-machine { width:130px; height:160px; flex-basis:130px; transform:scale(.92); transform-origin:bottom center; }
+  .p4-strength-tower { height:95px; width:35px; left:12px; }
+  .p4-strength-score { width:65px; font-size:17px; top:13px; right:5px; }
+  .p4-strength-bell { transform:translateX(-50%) scale(.85); }
+}
+.p4-strength-machine-x {
+  position:absolute;
+  z-index:5;
+  left:10px;
+  top:58px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:3px solid #ffe1e7;
+  border-radius:6px;
+  background:#e13d58;
+  color:#fff;
+  font:900 38px/1 Arial,sans-serif;
+  text-shadow:2px 2px #8c294e;
+  box-shadow:0 0 12px rgba(255,61,91,.7),3px 3px #652c55;
+  opacity:0;
+  transform:scale(.3) rotate(-18deg);
+  pointer-events:none;
+}
+.p4-strength-machine-x.is-visible { opacity:1; animation:p4-shot-pop .25s steps(3,end) both; }

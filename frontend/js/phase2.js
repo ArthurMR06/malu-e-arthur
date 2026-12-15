@@ -473,8 +473,7 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function drawCouple() {
-    // Tapete central: o casal usa um sprite único, feito especialmente
-    // para mostrar Malu e Arthur crianças sentados lado a lado.
+    // Tapete central e casal em escala compatível com os convidados da festa.
     rect(265, 445, 430, 76, '#a95e83');
     rect(273, 451, 414, 61, '#f4c1d7');
     rect(286, 458, 388, 47, '#f8dce8');
@@ -484,22 +483,16 @@ export function createPhase2({ onBack = () => {}, onSave = () => {}, onComplete 
     }
 
     if (duoImage) {
-      const bob = Math.sin(elapsed * 2.2) * 1.5;
+      const bob = Math.sin(elapsed * 2.2) * 0.9;
+      const duoWidth = 94;
+      const duoHeight = 71;
+      const duoX = (WIDTH - duoWidth) / 2;
+      const duoY = 449 + bob;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(duoImage, 285, 222 + bob, 390, 294);
+      ctx.drawImage(duoImage, duoX, duoY, duoWidth, duoHeight);
     } else {
-      // Estado de reserva enquanto o sprite termina de carregar.
-      labelText('MALU ♡ ARTHUR', 480, 365, '#8d4d70', 16);
+      labelText('MALU ♡ ARTHUR', 480, 478, '#8d4d70', 14);
     }
-
-    // Pequenas bolhas de conversa ficam acima das cabeças, sem cobrir o sprite.
-    const bob = Math.sin(elapsed * 2.8) * 2;
-    rect(387, 245 + bob, 43, 22, '#fff7fb');
-    rect(383, 250 + bob, 5, 7, '#fff7fb');
-    labelText('♪', 408, 262 + bob, '#ce6a96', 17);
-    rect(540, 241 - bob, 43, 22, '#fff7fb');
-    rect(583, 255 - bob, 5, 7, '#fff7fb');
-    labelText('♡', 561, 258 - bob, '#d96f9d', 17);
   }
 
   function drawConfetti() {

@@ -485,23 +485,13 @@ export function createPhase1({ onBack, onSave } = {}) {
 
     // Sala: sofá, mesinha, tapete e plantas.
     drawRug(70, 170, 250, 76, '#f7c3d6', '#fff0e6');
-    drawWallFrame(278, 58, '♡');
 
     // Cozinha: armários, bancada, mesa e geladeira.
-    drawWallFrame(750, 52, '♡');
 
     // Quarto: cama, guarda-roupa, tapete e bichinho.
     drawRug(72, 438, 260, 45, '#f4c0d4', '#fff0e6');
-    drawWallFrame(270, 302, '★');
 
     // Ateliê: estante e mesa de artesanato.
-    drawWallFrame(450, 302, '♡');
-
-    // Placas discretas dos cômodos.
-    label('SALA', 52, 60, '#a66b70', 11);
-    label('COZINHA', 430, 60, '#a66b70', 11);
-    label('QUARTINHO', 52, 316, '#a66b70', 10);
-    label('ATELIÊ', 430, 316, '#a66b70', 11);
 
     // Pequenos detalhes no chão.
     drawFlower(55, 245, '#ef8bb7'); drawFlower(370, 245, '#f1a4c4');
@@ -688,14 +678,24 @@ export function createPhase1({ onBack, onSave } = {}) {
   }
 
   function drawDrop(drop) {
-    const pulse = Math.sin(elapsed * 5 + drop.id) * 3;
-    ctx.fillStyle = 'rgba(105, 63, 82, .18)';
-    ctx.beginPath(); ctx.ellipse(drop.x, drop.y + 8, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
-    px(drop.x - 15, drop.y - 9 + pulse, 30, 23, '#9b526f');
-    px(drop.x - 13, drop.y - 13 + pulse, 26, 23, '#ffe7a7');
-    px(drop.x - 10, drop.y - 10 + pulse, 20, 17, '#e68bad');
-    ctx.fillStyle = '#fff8f0'; ctx.font = 'bold 13px Trebuchet MS'; ctx.textAlign = 'center';
-    ctx.fillText('✦', drop.x, drop.y + 3 + pulse);
+    // Peça de quebra-cabeça real, sem estrela/coração ou moldura decorativa.
+    // A cor alterna para que cada objeto caído seja fácil de distinguir no chão.
+    const pulse = Math.sin(elapsed * 4.6 + drop.id) * 1.8;
+    const x = Math.round(drop.x - 11);
+    const y = Math.round(drop.y - 10 + pulse);
+    const colors = ['#e879a8', '#80b9b2', '#e5b65f', '#9e8bd0', '#dc8b72', '#8bb879'];
+    const color = colors[drop.id % colors.length];
+    ctx.fillStyle = 'rgba(75, 45, 61, .22)';
+    ctx.beginPath(); ctx.ellipse(drop.x, drop.y + 10, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    // Contorno pixelado e abas de encaixe.
+    px(x + 2, y + 2, 18, 18, '#71465d');
+    px(x + 6, y - 2, 10, 5, '#71465d');
+    px(x + 8, y - 4, 6, 4, '#71465d');
+    px(x + 2, y + 2, 18, 16, color);
+    px(x + 6, y - 1, 10, 5, color);
+    px(x + 8, y - 3, 6, 3, color);
+    px(x + 5, y + 5, 5, 3, 'rgba(255,255,255,.42)');
+    px(x + 14, y + 12, 3, 3, 'rgba(83,48,67,.24)');
   }
 
   function drawSpeechBubble(x, y) {

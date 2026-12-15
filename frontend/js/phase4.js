@@ -70,15 +70,10 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
   const victory = $('phase4-victory');
   const image = new Image();
   image.src = ASSET('cenarios/circo-noite.png');
-  const actors = {
-    malu: new Image(),
-    arthur: new Image()
-  };
-  actors.malu.src = ASSET('personagens/malu-adulta.png');
-  actors.arthur.src = ASSET('personagens/arthur-adulto.png');
+  const circusCouple = new Image();
+  circusCouple.src = ASSET('personagens/malu-arthur-puxando-circo.png');
   image.addEventListener('load', () => draw());
-  actors.malu.addEventListener('load', () => draw());
-  actors.arthur.addEventListener('load', () => draw());
+  circusCouple.addEventListener('load', () => draw());
 
   const hotspots = {
     memoria: { x: 40, y: 48, w: 220, h: 185 },
@@ -252,9 +247,15 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
       ctx.fillRect(px, py, 3, 5);
     }
     ctx.restore();
-    // Malu e Arthur adultos passeiam na parte inferior do pátio.
-    drawActor(actors.malu, 430 + Math.sin(elapsed * 0.55) * 3, 405, 44, 82);
-    drawActor(actors.arthur, 492 + Math.sin(elapsed * 0.55 + 1) * 3, 405, 44, 82);
+    // Sprite único: Malu puxa Arthur pelo braço até as barracas, no caminho central.
+    // A escala e a posição mantêm as barracas laterais livres.
+    if (circusCouple.complete && circusCouple.naturalWidth) {
+      const bob = Math.sin(elapsed * 2.4) * 1.3;
+      ctx.fillStyle = 'rgba(48, 25, 55, .20)';
+      ctx.beginPath(); ctx.ellipse(480, 440, 57, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(circusCouple, 430, 206 + bob, 100, 90);
+    }
     drawHotspotLabels();
     if (state.wins.length >= 2) {
       ctx.save();
@@ -400,8 +401,9 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
     gameContent.innerHTML = `
       <div class="p4-clown-layout">
         <div class="p4-clown-target-stage">
-          <img class="p4-clown-mouth-art" src="${ASSET('minigames/palhaco-alvo.png')}" alt="Rosto de palhaço com a boca aberta">
+          <img class="p4-clown-mouth-art" src="${ASSET('minigames/palhaco-alvo-limpo.png')}" alt="Rosto de palhaço com a boca aberta">
           <span id="p4-clown-ball" class="p4-clown-ball" aria-hidden="true"></span>
+          <span id="p4-shot-result" class="p4-shot-result" aria-live="polite" aria-label="Resultado da jogada"></span>
         </div>
         <div class="p4-game-stats"><strong id="p4-mouth-hits">Acertos: 0/3</strong><strong id="p4-mouth-tries">Tentativas: 10</strong><p>Toque em lançar quando o marcador estiver na faixa verde.</p></div>
       </div>
@@ -412,7 +414,7 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
     const marker = $('p4-mouth-marker');
     const started = performance.now();
     shotAnimationId = window.setInterval(() => {
-      if (activeGame !== 'boca' || !gameRuntime) return;
+      if (activeGame !== 'boca' || !gameRuntime || gameRuntime.finished) return;
       const p = ((performance.now() - started) / 1300) % 2;
       const pos = p <= 1 ? p : 2 - p;
       marker.style.left = `${pos * 100}%`;
@@ -422,15 +424,26 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
       if (activeGame !== 'boca' || gameRuntime.finished) return;
       const game = gameRuntime;
       game.attempts += 1;
+      const hit = game.marker >= 0.44 && game.marker <= 0.57;
+      if (hit) game.hits += 1;
       const shotBall = $('p4-clown-ball');
-      shotBall.classList.remove('is-thrown'); void shotBall.offsetWidth; shotBall.classList.add('is-thrown');
-      if (game.marker >= 0.44 && game.marker <= 0.57) game.hits += 1;
+      const shotResult = $('p4-shot-result');
+      shotBall.classList.remove('is-thrown', 'is-hit', 'is-miss');
+      shotResult.classList.remove('is-visible', 'is-hit', 'is-miss');
+      void shotBall.offsetWidth;
+      shotBall.classList.add('is-thrown', hit ? 'is-hit' : 'is-miss');
+      shotResult.textContent = hit ? '✓' : '✕';
+      shotResult.classList.add('is-visible', hit ? 'is-hit' : 'is-miss');
       $('p4-mouth-hits').textContent = `Acertos: ${game.hits}/3`;
       $('p4-mouth-tries').textContent = `Tentativas: ${10 - game.attempts}`;
       if (game.hits >= 3) {
         game.finished = true;
+        clearInterval(shotAnimationId); shotAnimationId = 0;
+        $('p4-mouth-fire').disabled = true;
         $('p4-mouth-feedback').textContent = 'Acertou! A bolinha entrou na boca do palhaço!';
-        winGame('boca', 'Você acertou três bolinhas!');
+        setTimeout(() => {
+          if (activeGame === 'boca' && gameRuntime === game) winGame('boca', 'Você acertou três bolinhas!');
+        }, 650);
       } else if (game.attempts >= 10) {
         game.finished = true;
         clearInterval(shotAnimationId); shotAnimationId = 0;
@@ -438,7 +451,7 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
         $('p4-mouth-fire').textContent = 'Tentar novamente';
         $('p4-mouth-fire').onclick = () => openGame('boca');
       } else {
-        $('p4-mouth-feedback').textContent = (game.marker >= 0.44 && game.marker <= 0.57) ? 'Boa! Acertou a faixa verde!' : 'Quase! Tente acertar o centro verde.';
+        $('p4-mouth-feedback').textContent = hit ? 'Boa! Acertou a faixa verde!' : 'Quase! Tente acertar o centro verde.';
       }
     });
   }
@@ -578,44 +591,91 @@ export function createPhase4({ onBack = () => {}, onSave = () => {}, onComplete 
   }
 
   function renderStrength() {
-    gameRuntime = { started: performance.now(), attempts: 0, finished: false };
+    gameRuntime = { started: performance.now(), attempts: 0, finished: false, marker: 0 };
     gameContent.innerHTML = `
-      <div class="p4-strength-visual">
-        <img src="${ASSET('minigames/maquina-forca-arte.png')}" alt="Máquina de força com martelo, medidor e sino">
-        <div class="p4-strength-right"><div class="p4-strength-score" id="p4-strength-score">000</div><div class="p4-strength-gauge"><span class="p4-strength-green"></span><span class="p4-strength-marker" id="p4-strength-marker"></span></div><span class="p4-strength-hint">Acerte o centro verde!</span></div>
+      <div class="p4-strength-scene" id="p4-strength-scene">
+        <div class="p4-strength-performer" id="p4-strength-performer">
+          <img src="${ASSET('personagens/malu-forca-base.png')}" alt="Malu segurando a marreta" class="p4-strength-character">
+          <span class="p4-strength-hammer" aria-hidden="true"></span>
+          <span class="p4-strength-reaction" id="p4-strength-reaction" aria-hidden="true">✕</span>
+        </div>
+        <div class="p4-strength-machine" id="p4-strength-machine">
+          <div class="p4-strength-bell" id="p4-bell" aria-hidden="true"></div>
+          <div class="p4-strength-score" id="p4-strength-score">000</div>
+          <div class="p4-strength-tower">
+            <span class="p4-strength-tower-light"></span>
+            <span class="p4-strength-green-zone"></span>
+            <span class="p4-strength-meter-marker" id="p4-strength-marker"></span>
+          </div>
+          <span class="p4-force-ball" id="p4-force-ball" aria-hidden="true"></span>
+          <span class="p4-strength-machine-x" id="p4-strength-machine-x" aria-hidden="true">✕</span>
+          <span class="p4-strength-base-star" aria-hidden="true">★</span>
+        </div>
       </div>
-      <div class="p4-hammer-stage"><span id="p4-hammer" class="p4-hammer">🔨</span><span id="p4-force-ball" class="p4-force-ball" aria-hidden="true"></span><span id="p4-bell" class="p4-bell">🔔</span></div>
+      <div class="p4-strength-gauge-wrap">
+        <div class="p4-strength-gauge"><span class="p4-strength-green"></span><span class="p4-strength-marker" id="p4-strength-timing-marker"></span></div>
+        <span class="p4-strength-hint">Acerte o centro verde!</span>
+      </div>
       <button class="p4-action-button" id="p4-strength-hit" type="button">BATER COM A MARRETA!</button>
       <p class="p4-game-feedback" id="p4-strength-feedback">O marcador não para! Acerte o verde.</p>
     `;
-    const marker = $('p4-strength-marker');
+    const marker = $('p4-strength-timing-marker');
+    const towerMarker = $('p4-strength-marker');
     const started = performance.now();
     strengthAnimationId = window.setInterval(() => {
       if (activeGame !== 'forca' || !gameRuntime || gameRuntime.finished) return;
       const p = ((performance.now() - started) / 1050) % 2;
       const pos = p <= 1 ? p : 2 - p;
       marker.style.left = `${pos * 100}%`;
+      if (towerMarker) towerMarker.style.bottom = `${pos * 100}%`;
       gameRuntime.marker = pos;
     }, 16);
+
     $('p4-strength-hit').addEventListener('click', () => {
       const game = gameRuntime;
       if (!game || game.finished) return;
       game.attempts += 1;
       const hit = game.marker >= 0.46 && game.marker <= 0.56;
-      const hammer = $('p4-hammer');
-      hammer.classList.remove('is-swinging'); void hammer.offsetWidth; hammer.classList.add('is-swinging');
+      const scene = $('p4-strength-scene');
+      const performer = $('p4-strength-performer');
+      const machine = $('p4-strength-machine');
+      const hammer = $('p4-strength-performer').querySelector('.p4-strength-hammer');
+      scene.classList.remove('is-miss', 'is-success');
+      performer.classList.remove('is-miss', 'is-hitting', 'is-celebrating');
+      $('p4-strength-reaction').classList.remove('is-visible');
+      $('p4-strength-machine-x').classList.remove('is-visible');
+      hammer.classList.remove('is-swinging');
+      void scene.offsetWidth;
+      performer.classList.add('is-hitting');
+      hammer.classList.add('is-swinging');
+
       if (hit) {
         game.finished = true;
+        clearInterval(strengthAnimationId); strengthAnimationId = 0;
+        scene.classList.add('is-success');
+        performer.classList.add('is-celebrating');
         $('p4-strength-score').textContent = '999+';
         $('p4-strength-feedback').textContent = 'A bola subiu e atingiu o sino! DING!';
         $('p4-force-ball').classList.add('is-launched');
-        $('p4-bell')?.classList.add('is-ringing');
+        $('p4-bell').classList.add('is-ringing');
         setTimeout(() => {
           if (activeGame === 'forca' && gameRuntime === game) winGame('forca', '999+ pontos! A bola atingiu o sino!');
-        }, 850);
+        }, 1050);
       } else {
-        $('p4-strength-score').textContent = String(Math.max(120, Math.round(720 * (1 - Math.abs(game.marker - 0.51)))).padStart(3, '0'));
+        scene.classList.add('is-miss');
+        performer.classList.add('is-miss');
+        $('p4-strength-reaction').classList.add('is-visible');
+        $('p4-strength-machine-x').classList.add('is-visible');
+        $('p4-strength-score').textContent = String(Math.max(120, Math.round(720 * (1 - Math.abs(game.marker - 0.51))))).padStart(3, '0');
         $('p4-strength-feedback').textContent = 'Quase! O segredo é acertar bem no verde.';
+        setTimeout(() => {
+          if (activeGame !== 'forca' || gameRuntime !== game || game.finished) return;
+          scene.classList.remove('is-miss');
+          performer.classList.remove('is-miss', 'is-hitting');
+          $('p4-strength-reaction').classList.remove('is-visible');
+          $('p4-strength-machine-x').classList.remove('is-visible');
+          hammer.classList.remove('is-swinging');
+        }, 780);
       }
     });
   }
