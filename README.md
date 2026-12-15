@@ -49,3 +49,21 @@ Cada barraca pode contar apenas uma vitória para o requisito do prêmio. É pos
 
 O Termo desta fase é uma versão temática com a palavra fixa `PALCO`, usando seis tentativas e as mesmas cores de indicação descritas acima.
 
+
+## Fase 5 — Finalmente!
+
+A quinta fase combina exploração e visual novel. Malu anda pela casa usando WASD/setas ou os controles de toque. Primeiro, ela abre a geladeira e pega um copo; depois recolhe a garrafa de vinho na bancada. Quando os dois itens estão no inventário, o copo com vinho é montado automaticamente e pode ser entregue a Arthur, iniciando a conversa.
+
+Na conversa, há três rodadas de escolhas. Cada rodada oferece uma resposta correta (a fala definida para Malu), uma resposta neutra e uma resposta incorreta. Respostas corretas aumentam o termômetro de corações, neutras não alteram a afinidade e incorretas diminuem os corações. O final feliz e a cena do beijo só são liberados quando as três respostas corretas forem escolhidas; qualquer combinação diferente termina em falha, com opção de jogar a fase novamente.
+
+### Controles da Fase 5
+- **Movimentação:** WASD ou setas; no celular, use o direcional na tela.
+- **Interação:** E, Enter, Espaço ou botão INTERAGIR.
+- **Salvar:** botão ♡ Salvar; o progresso fica no armazenamento local do navegador.
+- **Replay:** disponível na tela final pelo botão “Voltar à fase 5”.
+
+### Recursos visuais da Fase 5
+- `frontend/assets/cenarios/casa-fase5.png`: cenário de exploração da casa.
+- `frontend/assets/personagens/malu-adulta-visual-novel.png` e `arthur-adulto-visual-novel.png`: retratos dos personagens na conversa.
+- `frontend/assets/personagens/malu-arthur-beijo-final.png`: ilustração do final feliz.
+

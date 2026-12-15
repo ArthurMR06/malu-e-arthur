@@ -82,7 +82,7 @@
         <div class="secondary-actions">
           <button class="soft-button" id="back-home" type="button">♡ Voltar ao menu</button>
         </div>
-        <p class="small-footnote">As quatro primeiras aventuras já estão disponíveis para jogar! ♡</p>
+        <p class="small-footnote">As aventuras já estão disponíveis. E a última pergunta espera por você! ♡</p>
       </div>
     </section>
 
@@ -341,6 +341,92 @@
         </div>
       </div>
       <div id="phase4-toast" class="phase4-toast" role="status" aria-live="polite"></div>
+    </section>
+
+
+    <!-- Fase 5 — Finalmente! -->
+    <section id="phase5-screen" class="screen phase5-screen" aria-label="Fase 5: Finalmente" hidden>
+      <div class="phase5-content">
+        <header class="phase5-header">
+          <div class="phase1-heading">
+            <p class="phase5-eyebrow">OUR PINK WORLD · FASE 05</p>
+            <h2>Finalmente! ♡</h2>
+          </div>
+          <div class="phase1-header-actions">
+            <button id="phase5-save" class="phase1-small-button" type="button">♡ Salvar</button>
+            <button id="phase5-back" class="phase1-small-button" type="button">← Voltar às fases</button>
+          </div>
+        </header>
+        <div class="phase5-objective-row">
+          <p id="phase5-objective">Explore a casa, encontre um copo e a garrafa de vinho.</p>
+          <div class="phase5-inventory" aria-label="Inventário">
+            <strong>♡ Inventário</strong>
+            <span id="phase5-inventory-items">Vazio</span>
+          </div>
+        </div>
+        <div class="phase5-stage-frame">
+          <canvas id="phase5-canvas" width="960" height="540" aria-label="Casa de Malu e Arthur. Use as setas para explorar e interagir com objetos."></canvas>
+        </div>
+        <p id="phase5-hint" class="phase5-hint">Use as setas ou WASD para andar. Aperte E ou Interagir perto de um objeto.</p>
+        <div class="phase5-controls" aria-label="Controles da fase 5">
+          <div class="phase5-pad">
+            <span></span><button type="button" data-phase5-dir="up" aria-label="Mover para cima">▲</button><span></span>
+            <button type="button" data-phase5-dir="left" aria-label="Mover para esquerda">◀</button>
+            <button type="button" data-phase5-dir="down" aria-label="Mover para baixo">▼</button>
+            <button type="button" data-phase5-dir="right" aria-label="Mover para direita">▶</button>
+          </div>
+          <button id="phase5-interact" class="phase5-interact" type="button">♡ INTERAGIR</button>
+        </div>
+      </div>
+
+      <div id="phase5-intro" class="phase5-overlay" role="dialog" aria-modal="true" aria-labelledby="phase5-intro-title">
+        <div class="phase5-dialog-card">
+          <span class="phase5-decoration">🌙　♡　🍷</span>
+          <p class="phase5-eyebrow">A ÚLTIMA FASE</p>
+          <h2 id="phase5-intro-title">Uma noite especial</h2>
+          <p>Malu quer conversar com Arthur sobre o que existe entre os dois. Antes, prepare um copo com vinho: pegue um copo na geladeira e encontre a garrafa na cozinha. Depois, entregue a mistura a Arthur.</p>
+          <div class="phase5-ending-actions"><button id="phase5-back-intro" class="soft-button" type="button">← Voltar às fases</button><button id="phase5-begin" class="phase5-primary" type="button">Entrar na casa ♡</button></div>
+        </div>
+      </div>
+
+      <div id="phase5-vn" class="phase5-vn" hidden>
+        <div class="phase5-vn-backdrop"></div>
+        <div class="phase5-vn-topbar">
+          <span>OUR PINK WORLD · UMA CONVERSA IMPORTANTE</span>
+          <div class="phase5-vn-top-actions"><div id="phase5-hearts" class="phase5-hearts" aria-label="Termômetro de afinidade">♥ ♥ ♥ ♡ ♡</div><button id="phase5-vn-back" type="button">← Fases</button></div>
+        </div>
+        <div class="phase5-vn-characters">
+          <div id="phase5-malu-portrait" class="phase5-portrait phase5-portrait-malu">
+            <img src="./assets/personagens/malu-adulta-visual-novel.png" alt="Malu" draggable="false">
+            <span>MALU</span>
+          </div>
+          <div id="phase5-arthur-portrait" class="phase5-portrait phase5-portrait-arthur">
+            <img src="./assets/personagens/arthur-adulto-visual-novel.png" alt="Arthur" draggable="false">
+            <span>ARTHUR</span>
+          </div>
+        </div>
+        <div class="phase5-dialogue-panel">
+          <div class="phase5-speaker-tab" id="phase5-speaker">MALU</div>
+          <p id="phase5-dialogue-text">E aí, como você tá?</p>
+          <div id="phase5-choice-prompt" class="phase5-choice-prompt" hidden>Escolha sua resposta:</div>
+          <div id="phase5-choices" class="phase5-choices" hidden></div>
+          <button id="phase5-advance" class="phase5-primary phase5-advance" type="button">Continuar ♡</button>
+        </div>
+      </div>
+
+      <div id="phase5-ending" class="phase5-overlay" role="dialog" aria-modal="true" hidden>
+        <div class="phase5-dialog-card phase5-ending-card">
+          <p id="phase5-ending-kicker" class="phase5-eyebrow">OUR PINK WORLD · FASE 05</p>
+          <h2 id="phase5-ending-title">Vocês agora são um casal! ♡</h2>
+          <img id="phase5-kiss-image" src="./assets/personagens/malu-arthur-beijo-final.png" alt="Malu e Arthur se beijando" class="phase5-kiss-image">
+          <p id="phase5-ending-text">Arthur e Malu finalmente deram o próximo passo juntos.</p>
+          <div class="phase5-ending-actions">
+            <button id="phase5-ending-back" class="soft-button" type="button">← Voltar às fases</button>
+            <button id="phase5-replay" class="phase5-primary" type="button">↶ Voltar à fase 5</button>
+          </div>
+        </div>
+      </div>
+      <div id="phase5-toast" class="phase1-toast" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Créditos -->
