@@ -1,1 +1,36 @@
+name: Gerar instalador para Windows
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Gerar instalador .exe
+        working-directory: desktop
+        run: npm run dist:win
+
+      - name: Disponibilizar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Our-Pink-World-Windows-Installer
+          path: desktop/dist/Our-Pink-World-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30
