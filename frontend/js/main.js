@@ -387,6 +387,54 @@ import { createPhase5 } from './phase5.js';
     }
   });
 
+  // Instalação da versão PWA em Android/desktop; no iPhone, o Safari usa Adicionar à Tela de Início.
+  const installAppButton = document.getElementById('install-app-button');
+  let pendingInstallPrompt = null;
+
+  const isStandaloneApp = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isDesktopWrapper = window.location.protocol === 'ourpinkworld:';
+  if (installAppButton && (isStandaloneApp || isDesktopWrapper)) installAppButton.hidden = true;
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    pendingInstallPrompt = event;
+    if (installAppButton) {
+      installAppButton.hidden = false;
+      installAppButton.textContent = 'Instalar aplicativo ♡';
+    }
+  });
+
+  installAppButton?.addEventListener('click', async () => {
+    if (pendingInstallPrompt) {
+      pendingInstallPrompt.prompt();
+      const choice = await pendingInstallPrompt.userChoice;
+      pendingInstallPrompt = null;
+      if (choice?.outcome === 'accepted') installAppButton.hidden = true;
+      return;
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      showDialog('Instalar no iPhone ♡', 'Abra este jogo no Safari, toque em Compartilhar, escolha “Adicionar à Tela de Início” e, se aparecer, ative “Abrir como App”. Depois toque em Adicionar.');
+    } else {
+      showDialog('Instalar Our Pink World ♡', 'No Android, abra o jogo pelo Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Em computadores compatíveis, use o ícone de instalação na barra de endereço.');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    if (installAppButton) installAppButton.hidden = true;
+    showToast('Our Pink World foi instalado neste dispositivo! ♡');
+  });
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch((error) => {
+        console.warn('Não foi possível registrar o modo offline:', error);
+      });
+    }, { once: true });
+  }
+
   restoreSave();
   refreshPhaseCards();
   updateMenuSelection();

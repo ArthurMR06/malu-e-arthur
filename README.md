@@ -1,88 +1,46 @@
 # Our Pink World
 
-Projeto de jogo 2D para navegador, organizado em `frontend/` e `backend/`.
+Jogo de história em pixel art criado como presente para Maria Luiza. O projeto contém cinco fases e roda no navegador, em celulares e em uma versão para Windows.
 
-## Executar localmente
+## Jogar no navegador
 
-1. Abra um terminal dentro de `frontend/`.
-2. Execute `python -m http.server 8000`.
-3. Abra `http://localhost:8000/` no navegador.
+- Abra o endereço publicado pelo GitHub Pages.
+- Para testar localmente, abra um terminal dentro de `frontend/`, execute `python -m http.server 8000` e acesse `http://localhost:8000/`.
+- O projeto não possui backend ativo. O progresso é salvo localmente no navegador e no aparelho utilizado.
 
 ## Publicar no GitHub Pages
 
-O repositório usa GitHub Actions para publicar somente a pasta `frontend/`.
-Em **Settings → Pages**, mantenha **Source: GitHub Actions**.
+1. Envie o conteúdo deste repositório para a branch `main`.
+2. No GitHub, abra **Settings → Pages** e selecione **GitHub Actions** como fonte.
+3. O workflow `Publicar jogo no GitHub Pages` publica automaticamente a pasta `frontend/` a cada atualização da branch `main`.
 
-## Fase 3 — Dias difíceis (cutscene em vídeo)
+## Instalar no celular
 
-A Fase 3 foi simplificada: toda a antiga mecânica de exploração, vendinha, bebida, movimentação e sprites de cenas foi removida. A fase agora reproduz exclusivamente o vídeo fornecido para a cutscene.
+A versão mobile é uma PWA instalável (abre em janela própria e usa o ícone do jogo). Primeiro, publique o projeto no GitHub Pages e abra o endereço pelo navegador do aparelho.
 
-- Vídeo: `frontend/assets/videos/fase3-cutscene.mp4`.
-- Capa exibida enquanto o vídeo carrega: `frontend/assets/videos/fase3-poster.jpg`.
-- Formato: MP4 com vídeo H.264 e áudio AAC, com reprodução inline em celulares.
-- A reprodução começa ao selecionar a Fase 3. Se o navegador bloquear autoplay com áudio, aparece o botão **Assistir cutscene**.
-- Durante a reprodução, **Voltar às fases** interrompe o vídeo e retorna à seleção.
-- Ao terminar, a fase é marcada como concluída e aparecem as opções **Voltar às fases** e **Voltar à fase 3** para assistir novamente.
+- **Android:** abra no Chrome, toque no menu ⋮ e escolha **Instalar app** ou **Adicionar à tela inicial**. Quando o navegador oferecer o botão de instalação dentro do jogo, também é possível usá-lo.
+- **iPhone:** abra o endereço no Safari, toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** quando a opção aparecer e toque em **Adicionar**.
 
-Não há controles de movimento, missão, loja, diálogos ou minigames na Fase 3.
+A PWA não é um APK ou IPA distribuído por loja. No iPhone, a instalação pela Tela de Início é a forma simples de usar o jogo como aplicativo sem publicar na App Store. A cutscene em vídeo da Fase 3 precisa de conexão para ser carregada.
 
+## Instalador para Windows
 
-## Fase 4 — O encontro no circo
+O instalador `.exe` é gerado pelo GitHub Actions:
 
-A quarta fase acontece em um parque de diversões noturno em tons de rosa e roxo. O show do palhaço fica no centro e cinco barracas oferecem minigames. Para receber a pelúcia especial de palhaço, a jogadora precisa vencer **dois jogos em barracas diferentes**.
+1. Envie o repositório ao GitHub.
+2. Abra a aba **Actions**.
+3. Selecione **Gerar instalador para Windows** e clique em **Run workflow**.
+4. Quando terminar, baixe o artefato **Our-Pink-World-Windows-Installer** na execução do workflow. Dentro dele estará `Our-Pink-World-Setup-1.0.0.exe`.
 
-### Minigames
+O instalador é criado sem assinatura digital de editora. O Windows pode exibir um aviso do SmartScreen na primeira execução; isso é esperado para aplicativos sem certificado de assinatura.
 
-- **Jogo da memória:** dez cartas, formando cinco pares: palhaço, malabarista, elefante, leão e bola colorida.
-- **Boca do palhaço:** dez tentativas para acertar três bolinhas; o marcador percorre a barra e a zona verde indica o momento correto.
-- **Termo:** palavra de cinco letras, seis tentativas. Verde indica letra na posição correta; amarelo indica letra presente em outra posição; cinza indica letra ausente. Letras repetidas são avaliadas individualmente e acentos são normalizados. A palavra temática desta fase é `PALCO`.
-- **Jogo da velha:** a jogadora usa X e enfrenta o palhaço, que usa O.
-- **Jogo da força:** o marcador percorre uma barra; acertar o centro verde concede 999+ pontos e ativa a animação do sino.
+## Estrutura
 
-Cada barraca pode contar apenas uma vitória para o requisito do prêmio. É possível tentar novamente, mas a vitória adicional na mesma barraca não aumenta o contador de jogos diferentes.
+- `frontend/`: jogo, fases, imagens, áudio e PWA.
+- `backend/`: reservado para uma futura API; não é necessário para jogar esta versão.
+- `desktop/`: aplicativo Electron e configuração do instalador Windows.
+- `.github/workflows/`: publicação do site e geração do instalador.
 
-### Assets da Fase 4
+## Créditos especiais
 
-- `frontend/assets/cenarios/circo-noite.png`: cenário principal do circo, incluindo o palco central e as barracas.
-- `frontend/assets/minigames/`: cartas ilustradas do jogo da memória, alvo da boca do palhaço, arte da máquina de força e imagem da pelúcia.
-- `frontend/assets/personagens/malu-adulta.png` e `arthur-adulto.png`: personagens adultos exibidos no cenário.
-
-O Termo desta fase é uma versão temática com a palavra fixa `PALCO`, usando seis tentativas e as mesmas cores de indicação descritas acima.
-
-
-## Fase 5 — Finalmente!
-
-A quinta fase combina exploração e visual novel. Malu anda pela casa usando WASD/setas ou os controles de toque. Primeiro, ela abre a geladeira e pega um copo; depois recolhe a garrafa de vinho na bancada. Quando os dois itens estão no inventário, o copo com vinho é montado automaticamente e pode ser entregue a Arthur, iniciando a conversa.
-
-Na conversa, há três rodadas de escolhas. Cada rodada oferece uma resposta correta (a fala definida para Malu), uma resposta neutra e uma resposta incorreta. Respostas corretas aumentam o termômetro de corações, neutras não alteram a afinidade e incorretas diminuem os corações. O final feliz e a cena do beijo só são liberados quando as três respostas corretas forem escolhidas; qualquer combinação diferente termina em falha, com opção de jogar a fase novamente.
-
-### Controles da Fase 5
-- **Movimentação:** WASD ou setas; no celular, use o direcional na tela.
-- **Interação:** E, Enter, Espaço ou botão INTERAGIR.
-- **Salvar:** botão ♡ Salvar; o progresso fica no armazenamento local do navegador.
-- **Replay:** disponível na tela final pelo botão “Voltar à fase 5”.
-
-### Recursos visuais da Fase 5
-- `frontend/assets/cenarios/casa-fase5.png`: cenário de exploração da casa.
-- `frontend/assets/personagens/arthur-sentado-vinho.png`: retrato de Arthur sentado com a taça, em enquadramento de primeira pessoa; Malu não aparece como retrato durante a conversa.
-- `frontend/assets/personagens/malu-arthur-beijo-final.png`: ilustração do final feliz.
-
-
-## Atualização da Fase 5
-- Colisões revisadas para limitar a área caminhável ao interior da casa e reduzir bloqueios excessivos nos móveis.
-- Adicionadas interações opcionais com estante, sofá, mesa de centro, luminária, mesa de jantar, planta e fotografia.
-- A porta central agora é interativa: escolher sair encerra a fase como derrota, com opção de replay.
-- As respostas de Arthur mudam de acordo com a escolha feita em cada rodada.
-- Todas as alternativas exibem o mesmo coração, sem indicação visual da resposta correta.
-- Novo retrato de Arthur sentado segurando uma taça de vinho; o nome do falante aparece na aba da caixa de diálogo.
-- O salvamento individual da Fase 5 foi versionado para reiniciar posições antigas incompatíveis com os novos limites da casa.
-
-
-## Revisão de colisões e visual novel da Fase 5
-- A área caminhável agora respeita os quatro limites da casa: paredes superior, laterais e inferior. A porta inferior é alcançada para interação, mas não pode ser atravessada andando.
-- As hitboxes usam a área dos pés de Malu e incluem TV/rack, estantes, sofá, mesa de centro, aparadores, bancada, geladeira, mesa e cadeiras de jantar, vasos, puff e móveis inferiores.
-- Os pontos de interação da mesa e das flores foram reposicionados para locais acessíveis sem atravessar móveis.
-- A conversa agora usa enquadramento em primeira pessoa: somente Arthur aparece sentado com a taça; a aba da caixa de diálogo identifica MALU ou ARTHUR conforme o falante.
-- O termômetro de amor fica fixo no canto superior direito e seu preenchimento vertical anima conforme os corações aumentam ou diminuem.
-- A luminária é alternável: interagir apaga ou acende a sala e o estado é mantido no salvamento local.
-- O salvamento local da Fase 5 foi atualizado para a versão 3, pois as posições antigas podem ficar dentro das novas áreas de colisão.
+A carta dedicada à Maria Luiza está disponível no menu do jogo, em **Créditos especiais**.

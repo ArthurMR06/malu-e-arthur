@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6b9d1">
   <meta name="description" content="Our Pink World — um pequeno mundo feito de carinho.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Our Pink World">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Our Pink World</title>
-  <link rel="icon" href="./assets/cenarios/coracao.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/style.css">
   <script type="module" src="./js/main.js"></script>
 </head>
@@ -59,6 +65,7 @@
               </button>
             </div>
             <p class="menu-hint"><span class="keycap">↑</span> <span class="keycap">↓</span> escolher <span class="keycap">ENTER</span> confirmar</p>
+            <button id="install-app-button" class="install-app-button" type="button">Instalar no dispositivo ♡</button>
           </div>
         </nav>
       </div>
@@ -433,8 +440,15 @@
         <div class="letter-stamp" aria-hidden="true">♡</div>
         <p class="eyebrow">UMA CARTINHA ESPECIAL</p>
         <h2 id="credits-title">Feito com carinho</h2>
-        <div class="letter-paper">
-          <p class="letter-placeholder">Sob atualização</p>
+        <div class="letter-paper letter-paper-full">
+          <div class="letter-body">
+            <p>Dedico este projeto à minha noiva e futura esposa, Maria Luiza Moreira da Silva, como um presente feito inteiramente de coração aberto.</p>
+            <p>Cada detalhe que você viu aqui carrega o meu tempo, o meu esforço e o melhor da minha alma. Tudo isso é apenas uma pequena e humilde demonstração do amor imenso que sinto por você, um sentimento que não cabe em palavras, mas que tentei traduzir em forma de criação.</p>
+            <p>Este jogo, por mais breve que possa parecer na tela, guarda uma infinidade de significados. Ele nasceu da minha vontade de construir algo único para você, de celebrar cada capítulo da nossa história e de eternizar na memória tudo o que vivemos juntos até aqui.</p>
+            <p>Cada linha de código e cada ideia pensada para este projeto refletem a alegria que eu sinto ao me dedicar por você e o quanto eu amo tentar ser alguém melhor ao seu lado. Você chegou na minha vida, transformou os meus dias e me salvou de tantas maneiras que eu jamais saberia agradecer o suficiente.</p>
+            <p>Por isso, espero que você receba esta pequena obra não apenas como um jogo, mas como uma prova sincera, eterna e verdadeira de tudo o que você representa para mim. Obrigado por existir, por ser o meu porto seguro e por caminhar comigo rumo ao nosso futuro.</p>
+            <p class="letter-last-line">Eu te amo hoje, amanhã e sempre.</p>
+          </div>
           <span class="letter-hearts">♡ &nbsp; ♡ &nbsp; ♡</span>
         </div>
         <p class="letter-signature">com amor, Arthur</p>

@@ -348,7 +348,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     } else if (currentHotspot === 'wine') {
       drawPrompt('E · Pegar garrafa de vinho', HOTSPOTS.wine.x, HOTSPOTS.wine.y - 30);
     } else if (currentHotspot === 'arthur') {
-      drawPrompt(state.hasMixedWine ? 'E · Entregar vinho a Arthur' : 'Falta coragem.', HOTSPOTS.arthur.x, HOTSPOTS.arthur.y - 100);
+      drawPrompt(state.hasMixedWine ? 'E · Entregar vinho a Arthur' : 'Falta preparar o copo com vinho', HOTSPOTS.arthur.x, HOTSPOTS.arthur.y - 100);
     } else if (currentHotspot === 'tv') {
       drawPrompt('E · Examinar a TV', HOTSPOTS.tv.x + 70, HOTSPOTS.tv.y - 8);
     } else if (currentHotspot === 'flowers') {
