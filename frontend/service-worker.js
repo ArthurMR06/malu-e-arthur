@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'our-pink-world-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const APP_SHELL = [
   './',
   './index.html',
@@ -41,8 +41,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // O vídeo é grande e usa requisições de intervalo (Range); deixe o navegador buscá-lo normalmente.
-  if (url.pathname.endsWith('/fase3-cutscene.mp4')) return;
+  // Mídias devem ser servidas diretamente pelo navegador: isso evita respostas
+  // antigas no cache e preserva o streaming/Range dos arquivos de áudio e vídeo.
+  if (url.pathname.endsWith('/fase3-cutscene.mp4') || url.pathname.includes('/assets/sons/musicas/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

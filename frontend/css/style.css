@@ -201,7 +201,7 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
 }
 .phase1-header {
   position: relative;
-  z-index: 31; /* Mantém Voltar acessível mesmo durante quebra-cabeça e diálogos. */
+  z-index: 80; /* Cabeçalho sempre acessível, inclusive sobre overlays da fase. */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -222,7 +222,7 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   font-size: clamp(6px, 1vw, 8px);
   letter-spacing: .03em;
 }
-.phase1-header-actions { position: relative; z-index: 32; display: flex; align-items: center; gap: 7px; }
+.phase1-header-actions { position: relative; z-index: 81; pointer-events: auto; display: flex; align-items: center; gap: 7px; }
 .phase1-counter {
   padding: 8px 10px;
   border: 2px solid #d98cab;
@@ -246,7 +246,7 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.phase1-back-button { background: #fbe3ed; border-color: #c9789a; color: #83425f; }
+.phase1-back-button { position: relative; z-index: 82; pointer-events: auto; background: #fbe3ed; border-color: #c9789a; color: #83425f; }
 .phase1-scene-frame {
   width: min(100%, calc(58svh * 16 / 9));
   aspect-ratio: 16 / 9;
@@ -1687,4 +1687,94 @@ button:focus-visible { outline: 3px dashed #9d3f70; outline-offset: 4px; }
   .letter-paper-full { padding: 20px 17px; }
   .letter-body p { font-size: 13px; line-height: 1.65; }
   .install-app-button { font-size: 9px; min-height: 38px; }
+}
+
+
+/* Controles globais de música — disponíveis em todas as telas e fases. */
+.audio-widget {
+  position: absolute;
+  z-index: 140;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  pointer-events: none;
+}
+.audio-panel-toggle,
+.audio-control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #bd7898;
+  color: #7d405f;
+  background: linear-gradient(180deg, #fff4fa, #f8cfe1);
+  box-shadow: 3px 3px 0 #bd7898;
+  font-family: var(--pixel);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.audio-panel-toggle {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  font-size: 20px;
+}
+.audio-panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid #bd7898;
+  border-radius: 10px;
+  background: rgba(255, 239, 247, .97);
+  box-shadow: 4px 4px 0 rgba(126, 65, 94, .38);
+  pointer-events: auto;
+  backdrop-filter: blur(5px);
+}
+.audio-panel[hidden] { display: none !important; }
+.audio-control-button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  font-family: system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1;
+}
+.audio-panel-toggle:active,
+.audio-control-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #bd7898;
+}
+.audio-volume-slider {
+  width: clamp(72px, 11vw, 112px);
+  accent-color: #d66d9d;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.audio-volume-value {
+  min-width: 34px;
+  color: #824765;
+  font: 700 10px var(--pixel);
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .audio-widget {
+    top: max(6px, env(safe-area-inset-top));
+    right: max(6px, env(safe-area-inset-right));
+  }
+  .audio-panel-toggle {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+  .audio-panel {
+    gap: 4px;
+    padding: 6px;
+  }
+  .audio-volume-slider { width: 68px; }
 }

@@ -895,11 +895,7 @@ export function createPhase1({ onBack, onSave } = {}) {
       $('phase1-run').addEventListener(type, () => touchDirections.delete('run'));
     });
     $('phase1-save').addEventListener('click', () => saveProgress(true));
-    $('phase1-back').addEventListener('click', () => {
-      saveProgress();
-      stop();
-      if (typeof onBack === 'function') onBack({ completed: state.completed, phase: 1 });
-    });
+    // O botão #phase1-back é tratado pelo controlador principal em fase de captura.
     $('phase1-begin').addEventListener('click', () => {
       state.started = true;
       intro.hidden = true;

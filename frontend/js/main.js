@@ -3,6 +3,7 @@ import { createPhase2 } from './phase2.js';
 import { createPhase3 } from './phase3.js';
 import { createPhase4 } from './phase4.js';
 import { createPhase5 } from './phase5.js';
+import { setSceneAudio, setMasterVolume, changeMasterVolume, toggleMute, getAudioSettings } from './audio.js';
 
 (() => {
   'use strict';
@@ -221,6 +222,7 @@ import { createPhase5 } from './phase5.js';
     if (name !== 'phase4') phase4.stop();
     if (name !== 'phase5') phase5.stop();
     currentScreen = name;
+    setSceneAudio(name);
   }
 
   function updateMenuSelection() {
@@ -232,7 +234,22 @@ import { createPhase5 } from './phase5.js';
   }
 
   function updatePhaseSelection() {
-    phaseButtons.forEach((button, index) => {
+    // Retorno da Fase 1: tratado no capture da raiz para funcionar também
+  // sobre a introdução, o quebra-cabeça e a cutscene, inclusive em toque móvel.
+  document.addEventListener('click', (event) => {
+    const backButton = event.target?.closest?.('#phase1-back');
+    if (!backButton || currentScreen !== 'phase1') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    phase1.stop();
+    if (phase1.isCompleted()) markPhaseCompleted(1);
+    showScreen('phases');
+    saveGame(false);
+    updatePhaseSelection();
+    requestAnimationFrame(() => document.getElementById('phase-title')?.focus?.());
+  }, true);
+
+  phaseButtons.forEach((button, index) => {
       const selected = index === selectedPhaseIndex;
       button.classList.toggle('is-selected', selected);
       button.setAttribute('aria-current', selected ? 'true' : 'false');
@@ -387,6 +404,56 @@ import { createPhase5 } from './phase5.js';
     }
   });
 
+  // Controles globais de música: mute, volume +/-, e slider.
+  const audioPanelToggle = document.getElementById('audio-panel-toggle');
+  const audioPanel = document.getElementById('audio-panel');
+  const audioMuteButton = document.getElementById('audio-mute');
+  const audioVolumeDown = document.getElementById('audio-volume-down');
+  const audioVolumeUp = document.getElementById('audio-volume-up');
+  const audioVolumeSlider = document.getElementById('audio-volume');
+  const audioVolumeValue = document.getElementById('audio-volume-value');
+
+  window.addEventListener('opw-audio-error', (event) => {
+    const message = event.detail?.message;
+    if (message) showToast('Não consegui carregar a música. Confira os arquivos da pasta assets/sons/musicas.');
+  });
+
+  function refreshAudioControls() {
+    const settings = getAudioSettings();
+    const percent = Math.round(settings.volume * 100);
+    audioVolumeSlider.value = String(percent);
+    audioVolumeValue.textContent = `${percent}%`;
+    audioMuteButton.textContent = settings.muted ? '🔇' : '🔊';
+    audioMuteButton.setAttribute('aria-label', settings.muted ? 'Ativar música' : 'Mutar música');
+    audioMuteButton.setAttribute('aria-pressed', String(settings.muted));
+  }
+
+  audioPanelToggle?.addEventListener('click', () => {
+    const open = audioPanel.hidden;
+    audioPanel.hidden = !open;
+    audioPanelToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  audioMuteButton?.addEventListener('click', () => {
+    toggleMute();
+    refreshAudioControls();
+  });
+
+  audioVolumeSlider?.addEventListener('input', () => {
+    setMasterVolume(Number(audioVolumeSlider.value) / 100);
+    refreshAudioControls();
+  });
+
+  audioVolumeDown?.addEventListener('click', () => {
+    changeMasterVolume(-0.10);
+    refreshAudioControls();
+  });
+
+  audioVolumeUp?.addEventListener('click', () => {
+    changeMasterVolume(0.10);
+    refreshAudioControls();
+  });
+
   // Instalação da versão PWA em Android/desktop; no iPhone, o Safari usa Adicionar à Tela de Início.
   const installAppButton = document.getElementById('install-app-button');
   let pendingInstallPrompt = null;
@@ -435,6 +502,8 @@ import { createPhase5 } from './phase5.js';
     }, { once: true });
   }
 
+  setSceneAudio('home');
+  refreshAudioControls();
   restoreSave();
   refreshPhaseCards();
   updateMenuSelection();
