@@ -25,6 +25,19 @@
     <div class="sparkle sparkle-two" aria-hidden="true">✧</div>
     <div class="sparkle sparkle-three" aria-hidden="true">✦</div>
 
+    <!-- Controles globais de música -->
+    <div id="audio-widget" class="audio-widget">
+      <button id="audio-panel-toggle" class="audio-panel-toggle" type="button"
+        aria-label="Abrir controles de áudio" aria-expanded="false" aria-controls="audio-panel">♫</button>
+      <div id="audio-panel" class="audio-panel" hidden>
+        <button id="audio-mute" class="audio-control-button" type="button" aria-label="Mutar música" aria-pressed="false">🔊</button>
+        <button id="audio-volume-down" class="audio-control-button" type="button" aria-label="Diminuir volume">−</button>
+        <input id="audio-volume" class="audio-volume-slider" type="range" min="0" max="100" step="5" value="70" aria-label="Volume da música">
+        <button id="audio-volume-up" class="audio-control-button" type="button" aria-label="Aumentar volume">+</button>
+        <output id="audio-volume-value" class="audio-volume-value" for="audio-volume">70%</output>
+      </div>
+    </div>
+
     <!-- Tela inicial -->
     <section id="home-screen" class="screen home-screen is-active" aria-labelledby="game-title">
       <div class="home-art" aria-hidden="true">

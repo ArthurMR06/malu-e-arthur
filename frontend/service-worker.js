@@ -1,11 +1,12 @@
 const CACHE_PREFIX = 'our-pink-world-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/style.css',
   './js/main.js',
+  './js/audio.js',
   './js/phase1.js',
   './js/phase2.js',
   './js/phase3.js',
