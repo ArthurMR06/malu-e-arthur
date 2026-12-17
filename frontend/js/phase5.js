@@ -188,9 +188,9 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     }
     inventoryItems.textContent = items.length ? items.join('　·　') : 'Vazio';
     if (state.hasMixedWine) objective.textContent = 'Leve o copo com vinho até Arthur e converse com ele.';
-    else if (state.hasGlass && !state.hasWine) objective.textContent = 'Agora encontre a garrafa de vinho na bancada da cozinha.';
+    else if (state.hasGlass && !state.hasWine) objective.textContent = 'Agora encontre a garrafa de vinho.';
     else if (state.hasWine && !state.hasGlass) objective.textContent = 'Abra a geladeira e pegue um copo.';
-    else objective.textContent = 'Explore a casa: pegue um copo na geladeira e a garrafa de vinho na bancada.';
+    else objective.textContent = 'Explore a casa: faça o Arthur tomar coragem para conversar.';
   }
 
   function setHint(message) { hint.textContent = message; }
@@ -348,7 +348,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     } else if (currentHotspot === 'wine') {
       drawPrompt('E · Pegar garrafa de vinho', HOTSPOTS.wine.x, HOTSPOTS.wine.y - 30);
     } else if (currentHotspot === 'arthur') {
-      drawPrompt(state.hasMixedWine ? 'E · Entregar vinho a Arthur' : 'Falta preparar o copo com vinho', HOTSPOTS.arthur.x, HOTSPOTS.arthur.y - 100);
+      drawPrompt(state.hasMixedWine ? 'E · Tentar falar com Arthur' : 'Falta coragem.', HOTSPOTS.arthur.x, HOTSPOTS.arthur.y - 100);
     } else if (currentHotspot === 'tv') {
       drawPrompt('E · Examinar a TV', HOTSPOTS.tv.x + 70, HOTSPOTS.tv.y - 8);
     } else if (currentHotspot === 'flowers') {
@@ -399,7 +399,7 @@ export function createPhase5({ onBack = () => {}, onSave = () => {}, onComplete 
     currentHotspot = getNearbyHotspot();
     if (currentHotspot === 'fridge') setHint(state.fridgeOpen ? 'A geladeira está aberta. Aperte Interagir para pegar o copo.' : 'Aperte Interagir para abrir a geladeira.');
     else if (currentHotspot === 'wine') setHint('A garrafa está na bancada. Aperte Interagir para pegá-la.');
-    else if (currentHotspot === 'arthur') setHint(state.hasMixedWine ? 'Você já pode entregar a bebida a Arthur.' : 'Arthur está esperando, mas primeiro prepare o copo com vinho.');
+    else if (currentHotspot === 'arthur') setHint(state.hasMixedWine ? 'Você já pode tentar falar com Arthur.' : 'Arthur está esperando.');
     else if (currentHotspot === 'tv') setHint('A TV está ligada em uma comédia romântica antiga.');
     else if (currentHotspot === 'flowers') setHint('As flores na mesa foram arrumadas para esta noite.');
     else if (currentHotspot === 'door') setHint('A porta está logo ali. Se decidir ir embora, a noite terminará e a fase será perdida.');
